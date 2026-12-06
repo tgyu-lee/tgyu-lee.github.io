@@ -13,6 +13,7 @@ export interface PostSummary {
   series?: string;
   seriesOrder?: number;
   readMin: number;
+  draft: boolean;
 }
 
 export interface CategoryStat {
@@ -54,9 +55,10 @@ export function formatIsoDate(date: Date): string {
 }
 
 export async function getPublishedEntries(lang: Lang): Promise<CollectionEntry<'posts'>[]> {
+  const includeDrafts = import.meta.env.DEV;
   const entries = await getCollection('posts', ({ id, data }) => {
     const meta = extractPostIdentity(id);
-    return meta?.lang === lang && !data.draft;
+    return meta?.lang === lang && (includeDrafts || !data.draft);
   });
   return entries.sort((a, b) => b.data.date.getTime() - a.data.date.getTime());
 }
@@ -79,6 +81,7 @@ export async function getLocalizedPosts(lang: Lang): Promise<PostSummary[]> {
         series: entry.data.series,
         seriesOrder: entry.data.seriesOrder,
         readMin: estimateReadMin(entry.body, lang),
+        draft: Boolean(entry.data.draft),
       },
     ];
   });

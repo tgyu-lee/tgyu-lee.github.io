@@ -36,12 +36,15 @@ tgyu-lee-tech-blog/
 │       ├── pages/                   # / (KO default), /blog, /about, /posts/[slug], /en/*
 │       └── styles/
 │           └── global.css
-├── blog-writing-pipeline/           # Content automation & validation scripts (project unit)
+├── blog-writing-pipeline/           # Content automation & local studio (project unit)
 │   ├── package.json
 │   └── src/                         # 1 Function = 1 Folder
+│       ├── post-io/                 # Frontmatter & MDX read/write utilities
 │       ├── scaffold-post/           # Generate paired KO + EN post templates
-│       ├── validate-post/           # Validate frontmatter, KO/EN parity, required category, optional seriesOrder
-│       └── publish-post/            # Run validation + Astro production build gate
+│       ├── validate-post/           # Validate frontmatter, KO/EN parity, required category
+│       ├── translate-post/          # KO <-> EN sync via Gemini API Free Tier (gemini-4-hydrogen, HIGH)
+│       ├── publish-post/            # Publish gate (draft=false -> validate -> build -> push)
+│       └── local-studio/            # Local-only web editor + Astro live preview (127.0.0.1:4322)
 └── temp/                            # Scratch files, drafts, debug output (gitignored)
 ```
 

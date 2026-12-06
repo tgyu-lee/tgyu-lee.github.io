@@ -36,6 +36,7 @@ const post: PostSummary = {
   series: entry.data.series,
   seriesOrder: entry.data.seriesOrder,
   readMin: estimateReadMin(entry.body, lang),
+  draft: Boolean(entry.data.draft),
 };
 ---
 

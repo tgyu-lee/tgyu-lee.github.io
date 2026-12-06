@@ -70,6 +70,11 @@ const enHref = lang === 'en' ? post.url : altHref;
 
   <header class="space-y-3 pb-5 border-b c-border">
     <div class="flex items-center gap-2 font-mono-ui text-xs c-faint tnum flex-wrap">
+      {post.draft && (
+        <span class="px-1.5 py-0.5 rounded-md border c-border c-subtle c-fg font-semibold text-[10px]">
+          DRAFT
+        </span>
+      )}
       <a
         href={`${localePath(lang, 'blog/')}?category=${encodeURIComponent(post.category)}`}
         class="c-muted hover:c-fg font-medium"

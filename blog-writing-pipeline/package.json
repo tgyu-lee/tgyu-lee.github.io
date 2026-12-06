@@ -4,8 +4,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "studio": "node src/local-studio/server.mjs",
     "scaffold": "node src/scaffold-post/index.mjs",
     "validate": "node src/validate-post/index.mjs",
-    "publish-check": "node src/publish-post/index.mjs"
+    "translate": "node src/translate-post/index.mjs",
+    "publish-check": "node src/publish-post/index.mjs --check-only",
+    "publish": "node src/publish-post/index.mjs"
   }
 }

@@ -1,0 +1,150 @@
+#!/usr/bin/env node
+/**
+ * Local-only Blog Studio server (Option B).
+ * Runs strictly on 127.0.0.1:4322 alongside `astro dev` on localhost:4321.
+ * Production GitHub Pages build never includes any studio code.
+ */
+import http from 'node:http';
+import fs from 'node:fs';
+import path from 'node:path';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { listAllSlugs, readPostPair, SITE_DIR, writePost } from '../post-io/index.mjs';
+import { syncPostLanguage } from '../translate-post/index.mjs';
+import { publishSlug } from '../publish-post/index.mjs';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const UI_PATH = path.join(__dirname, 'ui.html');
+
+const STUDIO_PORT = Number(process.env.STUDIO_PORT || 4322);
+const ASTRO_PORT = Number(process.env.ASTRO_PORT || 4321);
+const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+function sendJson(res, status, data) {
+  const body = JSON.stringify(data);
+  res.writeHead(status, {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+  });
+  res.end(body);
+}
+
+async function readJsonBody(req) {
+  const chunks = [];
+  for await (const chunk of req) chunks.push(chunk);
+  const raw = Buffer.concat(chunks).toString('utf8');
+  return raw ? JSON.parse(raw) : {};
+}
+
+function assertValidSlug(slug) {
+  if (!slug || !SLUG_RE.test(slug)) {
+    throw new Error('Invalid slug. Use lowercase kebab-case (e.g. why-ai-slop).');
+  }
+}
+
+const server = http.createServer(async (req, res) => {
+  try {
+    const url = new URL(req.url || '/', `http://127.0.0.1:${STUDIO_PORT}`);
+
+    if (req.method === 'GET' && url.pathname === '/') {
+      const html = fs.readFileSync(UI_PATH, 'utf8').replaceAll('__ASTRO_PORT__', String(ASTRO_PORT));
+      res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
+      res.end(html);
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/posts') {
+      sendJson(res, 200, { posts: listAllSlugs(), astroPort: ASTRO_PORT });
+      return;
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/post') {
+      const slug = url.searchParams.get('slug') || '';
+      assertValidSlug(slug);
+      sendJson(res, 200, readPostPair(slug));
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/post') {
+      const body = await readJsonBody(req);
+      const { slug, lang, frontmatter, content, createPair } = body;
+      assertValidSlug(slug);
+
+      if (createPair) {
+        const today = new Date().toISOString().slice(0, 10);
+        const category = (frontmatter?.category || 'AI Workflow').trim();
+        const base = {
+          date: today,
+          category,
+          tags: [],
+          series: (frontmatter?.series || '').trim(),
+          seriesOrder: frontmatter?.seriesOrder ? Number(frontmatter.seriesOrder) : undefined,
+          draft: true,
+        };
+        writePost('ko', slug, { ...base, title: frontmatter?.title || '새 글 제목', summary: '한 줄 요약을 입력하세요.' }, '');
+        writePost('en', slug, { ...base, title: 'New Post Title', summary: 'One-line summary.' }, '');
+        sendJson(res, 200, { ok: true, pair: readPostPair(slug) });
+        return;
+      }
+
+      if (lang !== 'ko' && lang !== 'en') throw new Error('lang must be "ko" or "en".');
+      writePost(lang, slug, frontmatter, content ?? '');
+      sendJson(res, 200, { ok: true, pair: readPostPair(slug) });
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/sync-lang') {
+      const body = await readJsonBody(req);
+      const { slug, sourceLang, frontmatter, content } = body;
+      assertValidSlug(slug);
+      if (sourceLang !== 'ko' && sourceLang !== 'en') {
+        throw new Error('sourceLang must be "ko" or "en".');
+      }
+      // Save latest editor state before translating so nothing is lost
+      if (frontmatter) {
+        writePost(sourceLang, slug, frontmatter, content ?? '');
+      }
+      const synced = await syncPostLanguage(slug, sourceLang);
+      sendJson(res, 200, { ok: true, targetLang: synced.targetLang, pair: readPostPair(slug) });
+      return;
+    }
+
+    if (req.method === 'POST' && url.pathname === '/api/publish') {
+      const body = await readJsonBody(req);
+      const { slug } = body;
+      assertValidSlug(slug);
+      const result = publishSlug(slug, { push: true });
+      sendJson(res, 200, { ok: true, ...result, pair: readPostPair(slug) });
+      return;
+    }
+
+    sendJson(res, 404, { error: 'Not found' });
+  } catch (err) {
+    sendJson(res, 400, { error: err?.stderr?.toString() || err?.message || 'Unknown error' });
+  }
+});
+
+let astroChild = null;
+const startAstro = !process.argv.includes('--no-astro');
+
+if (startAstro) {
+  astroChild = spawn('npx', ['astro', 'dev', '--port', String(ASTRO_PORT)], {
+    cwd: SITE_DIR,
+    stdio: 'inherit',
+  });
+}
+
+const shutdown = () => {
+  if (astroChild && !astroChild.killed) astroChild.kill('SIGTERM');
+  server.close(() => process.exit(0));
+};
+
+process.on('SIGINT', shutdown);
+process.on('SIGTERM', shutdown);
+
+server.listen(STUDIO_PORT, '127.0.0.1', () => {
+  console.log(`\nLocal Studio ready: http://127.0.0.1:${STUDIO_PORT}`);
+  if (startAstro) {
+    console.log(`Astro live preview: http://localhost:${ASTRO_PORT}\n`);
+  }
+});
