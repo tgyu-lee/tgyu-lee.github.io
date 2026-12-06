@@ -67,11 +67,11 @@ const enHref = lang === 'en' ? Astro.url.pathname : (altLangHref ?? swapLocaleIn
       <button
         type="button"
         data-cmd-open
-        class="tactile h-8 w-8 sm:w-auto sm:px-2.5 rounded-full inline-flex items-center justify-center gap-1.5 c-muted hover:c-fg hover:bg-[var(--c-subtle)] cursor-pointer shrink-0"
+        class="tactile hidden sm:inline-flex h-8 px-2.5 rounded-full items-center justify-center gap-1.5 c-muted hover:c-fg hover:bg-[var(--c-subtle)] cursor-pointer shrink-0"
         aria-label="Open command search"
       >
         <span class="inline-flex items-center justify-center" set:html={ICONS.search} />
-        <kbd class="hidden sm:inline font-mono-ui text-[11px] leading-none opacity-75">⌘K</kbd>
+        <kbd class="font-mono-ui text-[11px] leading-none opacity-75">⌘K</kbd>
       </button>
 
       <div
