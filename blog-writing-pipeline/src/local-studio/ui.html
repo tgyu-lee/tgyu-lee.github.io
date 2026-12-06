@@ -95,6 +95,15 @@
       background: var(--subtle);
       color: var(--muted);
     }
+    .model-tag {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--muted);
+      line-height: 1.2;
+    }
     .actions { display: flex; align-items: center; gap: 8px; }
     .btn {
       height: 32px;
@@ -307,7 +316,10 @@
     </div>
     <div class="actions">
       <button id="btn-save" class="btn" disabled>저장 <span class="mono" style="opacity:.6">⌘S</span></button>
-      <button id="btn-sync" class="btn" disabled>다른 언어 동기화 (Gemini 4 Hydrogen)</button>
+      <button id="btn-sync" class="btn" disabled>
+        <span id="sync-label">다른 언어 동기화</span>
+        <span id="sync-model" class="model-tag mono"></span>
+      </button>
       <button id="btn-publish" class="btn btn-primary" disabled>발행</button>
       <button id="btn-theme" class="btn" aria-label="Toggle theme" style="width:32px; padding:0; justify-content:center;">
         <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
@@ -433,6 +445,8 @@
       slug: null,
       lang: 'ko',
       pair: null,
+      model: '',
+      dirty: false,
       busy: false,
     };
 
@@ -496,9 +510,16 @@
       $('f-tags').value = (doc.frontmatter.tags || []).join(', ');
       $('f-body').value = doc.body || '';
       $('draft-pill').textContent = doc.frontmatter.draft ? 'DRAFT' : 'LIVE';
+      state.dirty = false;
+      updateSyncButton();
+    }
 
-      const syncLabel = state.lang === 'ko' ? 'EN 동기화 (Gemini 4 Hydrogen)' : 'KO 동기화 (Gemini 4 Hydrogen)';
-      $('btn-sync').textContent = syncLabel;
+    function updateSyncButton() {
+      const target = state.lang === 'ko' ? 'EN' : 'KO';
+      const synced = Boolean(state.slug && state.pair && state.pair.syncNeeded === false);
+      $('sync-label').textContent = synced ? `${target} 동기화됨` : `${target} 동기화`;
+      $('sync-model').textContent = state.model || state.pair?.model || '';
+      $('btn-sync').disabled = state.busy || !state.slug || synced;
     }
 
     function updatePreview(bust = false) {
@@ -533,14 +554,16 @@
       state.busy = flag;
       const disabled = flag || !state.slug;
       $('btn-save').disabled = disabled;
-      $('btn-sync').disabled = disabled;
       $('btn-publish').disabled = disabled;
+      updateSyncButton();
     }
 
     async function loadList() {
       const data = await api('/api/posts');
       state.posts = data.posts;
+      if (data.model) state.model = data.model;
       renderList();
+      updateSyncButton();
     }
 
     async function selectPost(slug) {
@@ -564,15 +587,17 @@
         body: JSON.stringify({ slug: state.slug, lang: state.lang, frontmatter, content }),
       });
       state.pair = res.pair;
+      state.dirty = false;
+      updateSyncButton();
       await loadList();
       updatePreview(true);
       if (!silent) toast(`${state.lang.toUpperCase()} 저장 완료`);
     }
 
     async function syncOtherLanguage() {
-      if (!state.slug || state.busy) return;
+      if (!state.slug || state.busy || state.pair?.syncNeeded === false) return;
       setBusy(true);
-      toast('Gemini 4 Hydrogen (HIGH) 번역 동기화 중…');
+      toast(`${state.model || 'Gemini'} 번역 동기화 중…`);
       try {
         const { frontmatter, content } = readForm();
         const res = await api('/api/sync-lang', {
@@ -581,6 +606,7 @@
           body: JSON.stringify({ slug: state.slug, sourceLang: state.lang, frontmatter, content }),
         });
         state.pair = res.pair;
+        state.dirty = false;
         await loadList();
         toast(`${state.lang.toUpperCase()} → ${res.targetLang.toUpperCase()} 동기화 완료!`);
       } catch (err) {
@@ -613,11 +639,18 @@
       }
     }
 
+    // Track unsaved edits in form
+    ['f-title', 'f-summary', 'f-category', 'f-date', 'f-series', 'f-order', 'f-tags', 'f-body'].forEach((id) => {
+      $(id).addEventListener('input', () => {
+        state.dirty = true;
+      });
+    });
+
     // Event wiring
     document.querySelectorAll('.lang-tab').forEach((tab) => {
       tab.addEventListener('click', async () => {
         if (!state.slug || tab.dataset.lang === state.lang) return;
-        await saveActive(true);
+        if (state.dirty) await saveActive(true);
         state.lang = tab.dataset.lang;
         document.querySelectorAll('.lang-tab').forEach((b) => b.classList.toggle('active', b.dataset.lang === state.lang));
         fillForm();

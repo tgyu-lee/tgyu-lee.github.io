@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import { readPostPair, writePost } from '../post-io/index.mjs';
 
 const DEFAULT_KEY_PATH = '/Users/taegyu/Workspace/gemini_api_key(free_tier).txt';
-const GEMINI_MODEL = 'gemini-4-hydrogen';
+export const GEMINI_MODEL = 'gemini-4-hydrogen';
 
 function loadGeminiApiKey() {
   const fromEnv = process.env.GEMINI_API_KEY?.trim();

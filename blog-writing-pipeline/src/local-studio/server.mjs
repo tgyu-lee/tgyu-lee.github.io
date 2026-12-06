@@ -5,16 +5,62 @@
  * Production GitHub Pages build never includes any studio code.
  */
 import http from 'node:http';
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { listAllSlugs, readPostPair, SITE_DIR, writePost } from '../post-io/index.mjs';
-import { syncPostLanguage } from '../translate-post/index.mjs';
+import { getPostFilePath, listAllSlugs, readPostPair, REPO_ROOT, SITE_DIR, writePost } from '../post-io/index.mjs';
+import { GEMINI_MODEL, syncPostLanguage } from '../translate-post/index.mjs';
 import { publishSlug } from '../publish-post/index.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const UI_PATH = path.join(__dirname, 'ui.html');
+const SYNC_STATE_PATH = path.join(REPO_ROOT, 'temp/studio-sync-state.json');
+
+function hashFile(filePath) {
+  if (!fs.existsSync(filePath)) return null;
+  return crypto.createHash('sha256').update(fs.readFileSync(filePath, 'utf8')).digest('hex');
+}
+
+function readSyncState() {
+  try {
+    if (!fs.existsSync(SYNC_STATE_PATH)) return {};
+    return JSON.parse(fs.readFileSync(SYNC_STATE_PATH, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function writeSyncState(state) {
+  fs.mkdirSync(path.dirname(SYNC_STATE_PATH), { recursive: true });
+  fs.writeFileSync(SYNC_STATE_PATH, JSON.stringify(state, null, 2), 'utf8');
+}
+
+function getPairHashes(slug) {
+  return {
+    koHash: hashFile(getPostFilePath('ko', slug)),
+    enHash: hashFile(getPostFilePath('en', slug)),
+  };
+}
+
+function recordSynced(slug) {
+  const state = readSyncState();
+  state[slug] = { ...getPairHashes(slug), syncedAt: new Date().toISOString() };
+  writeSyncState(state);
+}
+
+function isSyncNeeded(slug) {
+  const current = getPairHashes(slug);
+  if (!current.koHash || !current.enHash) return true;
+  const saved = readSyncState()[slug];
+  if (!saved) return true;
+  return current.koHash !== saved.koHash || current.enHash !== saved.enHash;
+}
+
+function getPostPayload(slug) {
+  return { ...readPostPair(slug), syncNeeded: isSyncNeeded(slug), model: GEMINI_MODEL };
+}
 
 const STUDIO_PORT = Number(process.env.STUDIO_PORT || 4322);
 const ASTRO_PORT = Number(process.env.ASTRO_PORT || 4321);
@@ -54,14 +100,14 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && url.pathname === '/api/posts') {
-      sendJson(res, 200, { posts: listAllSlugs(), astroPort: ASTRO_PORT });
+      sendJson(res, 200, { posts: listAllSlugs(), astroPort: ASTRO_PORT, model: GEMINI_MODEL });
       return;
     }
 
     if (req.method === 'GET' && url.pathname === '/api/post') {
       const slug = url.searchParams.get('slug') || '';
       assertValidSlug(slug);
-      sendJson(res, 200, readPostPair(slug));
+      sendJson(res, 200, getPostPayload(slug));
       return;
     }
 
@@ -83,13 +129,13 @@ const server = http.createServer(async (req, res) => {
         };
         writePost('ko', slug, { ...base, title: frontmatter?.title || '새 글 제목', summary: '한 줄 요약을 입력하세요.' }, '');
         writePost('en', slug, { ...base, title: 'New Post Title', summary: 'One-line summary.' }, '');
-        sendJson(res, 200, { ok: true, pair: readPostPair(slug) });
+        sendJson(res, 200, { ok: true, pair: getPostPayload(slug) });
         return;
       }
 
       if (lang !== 'ko' && lang !== 'en') throw new Error('lang must be "ko" or "en".');
       writePost(lang, slug, frontmatter, content ?? '');
-      sendJson(res, 200, { ok: true, pair: readPostPair(slug) });
+      sendJson(res, 200, { ok: true, pair: getPostPayload(slug) });
       return;
     }
 
@@ -105,7 +151,8 @@ const server = http.createServer(async (req, res) => {
         writePost(sourceLang, slug, frontmatter, content ?? '');
       }
       const synced = await syncPostLanguage(slug, sourceLang);
-      sendJson(res, 200, { ok: true, targetLang: synced.targetLang, pair: readPostPair(slug) });
+      recordSynced(slug);
+      sendJson(res, 200, { ok: true, targetLang: synced.targetLang, pair: getPostPayload(slug) });
       return;
     }
 
@@ -114,7 +161,7 @@ const server = http.createServer(async (req, res) => {
       const { slug } = body;
       assertValidSlug(slug);
       const result = publishSlug(slug, { push: true });
-      sendJson(res, 200, { ok: true, ...result, pair: readPostPair(slug) });
+      sendJson(res, 200, { ok: true, ...result, pair: getPostPayload(slug) });
       return;
     }
 
