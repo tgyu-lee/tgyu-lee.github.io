@@ -34,6 +34,7 @@ export async function translatePostData({ sourceLang, targetLang, frontmatter, b
     '- Preserve all Markdown structure, headings, lists, tables, code fences, Mermaid diagrams, KaTeX math, links, and image paths verbatim.',
     '- Translate Mermaid node labels only when they are prose labels; never break Mermaid syntax or code identifiers.',
     '- Write like a real developer sharing firsthand experience — crisp, natural, readable, zero AI-slop clichés.',
+    '- Avoid LLM punctuation crutches like overusing em-dashes (—); prefer crisp standalone sentences, commas, or parentheses.',
     '- Return strictly a JSON object with keys: "title", "summary", "series" (empty string if input series is empty), and "body".',
   ].join('\n');
 
