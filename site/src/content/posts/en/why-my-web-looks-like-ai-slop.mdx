@@ -127,16 +127,16 @@ Even when things looked fine at a glance, plenty of rough edges showed up once I
   </figure>
 </div>
 
-- **Mismatched dark mode icon**: The dark mode toggle in the header used a plain text glyph, so its stroke weight and alignment clashed with the search icon next to it. I swapped it for a vector icon with matching stroke width.
+- **Layout shift when opening the sort menu**: After building the custom sort menu, clicking it pushed neighboring controls and the entire post list downward instead of floating cleanly over the page. I fixed the positioning so the popover overlays cleanly without shifting surrounding elements.
 
 <div class="compare-grid">
   <figure>
-    <figcaption>Before · Plain text glyph (mismatched weight and alignment)</figcaption>
-    <img src="/images/cmp-icon-before.png" alt="Plain moon text glyph not matching the search icon's stroke weight or alignment" loading="lazy" />
+    <figcaption>Before · Opening the menu pushes the list down</figcaption>
+    <img src="/images/cmp-shift-before.png" alt="Clicking the sort menu stretches the toolbar and pushes the post list downward" loading="lazy" />
   </figure>
   <figure>
-    <figcaption>After · Vector icon with matching stroke weight</figcaption>
-    <img src="/images/cmp-icon-after.png" alt="Vector moon icon matching the search icon's stroke weight and height" loading="lazy" />
+    <figcaption>After · Overlays cleanly with zero layout shift</figcaption>
+    <img src="/images/cmp-shift-after.png" alt="Sort popover floating cleanly over the post list without moving surrounding controls" loading="lazy" />
   </figure>
 </div>
 
