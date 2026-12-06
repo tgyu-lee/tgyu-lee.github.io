@@ -441,6 +441,47 @@ input:focus:not(:focus-visible) {
   border: 1px solid var(--c-border);
 }
 
+.article-prose details {
+  border: 1px solid var(--c-border);
+  border-radius: 0.75rem;
+  background: var(--c-subtle);
+  padding: 0.75rem 1rem;
+}
+
+.article-prose details summary {
+  cursor: pointer;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--c-muted);
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.article-prose details summary::-webkit-details-marker {
+  display: none;
+}
+
+.article-prose details summary::before {
+  content: "▸";
+  font-size: 0.75rem;
+  transition: transform 160ms var(--ease-out);
+}
+
+.article-prose details[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.article-prose details summary:hover {
+  color: var(--c-fg);
+}
+
+.article-prose details[open] > :not(summary) {
+  margin-top: 0.875rem;
+}
+
 .mermaid-diagram {
   margin: 1.75rem 0;
   padding: 1.25rem;
