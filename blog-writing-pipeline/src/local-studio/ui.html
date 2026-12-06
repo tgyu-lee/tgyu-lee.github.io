@@ -234,8 +234,42 @@
       font-size: 13.5px;
       line-height: 1.75;
       resize: vertical;
+      border-top-left-radius: 0;
+      border-top-right-radius: 0;
       font-family: "Pretendard Variable", "JetBrains Mono", monospace;
     }
+    .md-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 6px 8px;
+      border: 1px solid var(--border);
+      border-bottom: 0;
+      border-radius: 10px 10px 0 0;
+      background: var(--subtle);
+    }
+    .md-tools { display: flex; align-items: center; flex-wrap: wrap; gap: 2px; }
+    .tb-btn {
+      height: 26px;
+      min-width: 26px;
+      padding: 0 7px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tb-btn:hover { background: var(--surface); color: var(--fg); }
+    .tb-sep { width: 1px; height: 14px; background: var(--border); margin: 0 4px; }
+    .md-stats { font-size: 11px; color: var(--faint); padding-right: 4px; }
+    .dirty-dot { display: none; font-size: 11px; color: var(--muted); margin-right: 6px; }
+    .dirty-dot.show { display: inline; }
+    .body-wrap { display: flex; flex-direction: column; flex: 1; min-height: 360px; }
+    .body-wrap.drag-over .body-area { border-color: var(--border-hi); background: var(--subtle); }
 
     /* Preview Pane */
     .preview-pane {
@@ -345,7 +379,10 @@
             <button data-lang="ko" class="lang-tab active">한국어</button>
             <button data-lang="en" class="lang-tab">English</button>
           </div>
-          <span id="draft-pill" class="badge mono">DRAFT</span>
+          <div style="display:flex; align-items:center;">
+            <span id="dirty-dot" class="dirty-dot">● 미저장</span>
+            <span id="draft-pill" class="badge mono">DRAFT</span>
+          </div>
         </div>
         <div class="editor-scroll">
           <div class="meta-grid">
@@ -378,7 +415,28 @@
               <input id="f-tags" type="text" placeholder="AI Slop, Skill, Astro" class="mono" />
             </div>
           </div>
-          <textarea id="f-body" class="body-area" placeholder="본문 마크다운 작성…"></textarea>
+          <div id="body-wrap" class="body-wrap">
+            <div class="md-toolbar">
+              <div class="md-tools">
+                <button type="button" class="tb-btn" data-md="h2" title="제목 2 (##)">H2</button>
+                <button type="button" class="tb-btn" data-md="h3" title="제목 3 (###)">H3</button>
+                <span class="tb-sep" aria-hidden="true"></span>
+                <button type="button" class="tb-btn" data-md="bold" title="굵게 (⌘B)"><strong>B</strong></button>
+                <button type="button" class="tb-btn" data-md="italic" title="기울임 (⌘I)"><em>I</em></button>
+                <button type="button" class="tb-btn mono" data-md="code" title="인라인 코드 (⌘E)">`c`</button>
+                <button type="button" class="tb-btn" data-md="link" title="링크 (⌘K)">Link</button>
+                <span class="tb-sep" aria-hidden="true"></span>
+                <button type="button" class="tb-btn mono" data-md="codeblock" title="코드블록 (⌘⇧C)">{ }</button>
+                <button type="button" class="tb-btn" data-md="quote" title="인용문">”</button>
+                <button type="button" class="tb-btn" data-md="image" title="이미지 업로드 (또는 ⌘V 붙여넣기)">Img</button>
+                <button type="button" class="tb-btn" data-md="details" title="접기 드롭다운">접기</button>
+                <button type="button" class="tb-btn" data-md="compare" title="비포/애프터 2열 비교">비교</button>
+              </div>
+              <span id="md-stats" class="md-stats mono"></span>
+            </div>
+            <input id="img-picker" type="file" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none" />
+            <textarea id="f-body" class="body-area" placeholder="본문 마크다운 작성… (⌘B 굵게 · ⌘K 링크 · ⌘V 이미지 붙여넣기)"></textarea>
+          </div>
         </div>
       </div>
     </section>
@@ -510,8 +568,21 @@
       $('f-tags').value = (doc.frontmatter.tags || []).join(', ');
       $('f-body').value = doc.body || '';
       $('draft-pill').textContent = doc.frontmatter.draft ? 'DRAFT' : 'LIVE';
-      state.dirty = false;
+      setDirty(false);
+      updateStats();
       updateSyncButton();
+    }
+
+    function setDirty(flag) {
+      state.dirty = flag;
+      $('dirty-dot').classList.toggle('show', flag);
+    }
+
+    function updateStats() {
+      const text = $('f-body').value.replace(/```[\s\S]*?```/g, '').trim();
+      const chars = text.replace(/\s+/g, '').length;
+      const mins = Math.max(1, Math.round(chars / 480));
+      $('md-stats').textContent = `${chars.toLocaleString()}자 · ${mins}m`;
     }
 
     function updateSyncButton() {
@@ -587,7 +658,7 @@
         body: JSON.stringify({ slug: state.slug, lang: state.lang, frontmatter, content }),
       });
       state.pair = res.pair;
-      state.dirty = false;
+      setDirty(false);
       updateSyncButton();
       await loadList();
       updatePreview(true);
@@ -606,7 +677,7 @@
           body: JSON.stringify({ slug: state.slug, sourceLang: state.lang, frontmatter, content }),
         });
         state.pair = res.pair;
-        state.dirty = false;
+        setDirty(false);
         await loadList();
         toast(`${state.lang.toUpperCase()} → ${res.targetLang.toUpperCase()} 동기화 완료!`);
       } catch (err) {
@@ -639,10 +710,178 @@
       }
     }
 
+    // Undo-friendly Markdown editing helpers
+    function insertTextUndoable(ta, text, selStartOffset, selEndOffset) {
+      ta.focus();
+      const start = ta.selectionStart;
+      if (!document.execCommand('insertText', false, text)) {
+        ta.setRangeText(text, ta.selectionStart, ta.selectionEnd, 'end');
+      }
+      if (typeof selStartOffset === 'number') {
+        ta.setSelectionRange(start + selStartOffset, start + (selEndOffset ?? selStartOffset));
+      }
+      setDirty(true);
+      updateStats();
+    }
+
+    function wrapInline(ta, marker, placeholder) {
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const val = ta.value;
+      const selected = val.slice(start, end);
+      const mLen = marker.length;
+
+      // Toggle off if already wrapped
+      if (start >= mLen && val.slice(start - mLen, start) === marker && val.slice(end, end + mLen) === marker) {
+        ta.setSelectionRange(start - mLen, end + mLen);
+        insertTextUndoable(ta, selected, 0, selected.length);
+        return;
+      }
+      const inner = selected || placeholder;
+      insertTextUndoable(ta, `${marker}${inner}${marker}`, mLen, mLen + inner.length);
+    }
+
+    function prefixLines(ta, prefix) {
+      const val = ta.value;
+      const lineStart = val.lastIndexOf('\n', ta.selectionStart - 1) + 1;
+      const lineEndIdx = val.indexOf('\n', ta.selectionEnd);
+      const lineEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+      const block = val.slice(lineStart, lineEnd);
+      const updated = block.split('\n').map((l) => (l.startsWith(prefix) ? l.slice(prefix.length) : `${prefix}${l}`)).join('\n');
+      ta.setSelectionRange(lineStart, lineEnd);
+      insertTextUndoable(ta, updated, 0, updated.length);
+    }
+
+    function insertLink(ta) {
+      const selected = ta.value.slice(ta.selectionStart, ta.selectionEnd);
+      if (/^https?:\/\//i.test(selected.trim())) {
+        const text = `[링크 텍스트](${selected.trim()})`;
+        insertTextUndoable(ta, text, 1, 7);
+      } else {
+        const label = selected || '텍스트';
+        const url = 'https://';
+        const text = `[${label}](${url})`;
+        insertTextUndoable(ta, text, label.length + 3, label.length + 3 + url.length);
+      }
+    }
+
+    async function uploadImageFile(file) {
+      if (!file || !state.slug) return;
+      toast('이미지 업로드 중…');
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error('파일 읽기 실패'));
+        reader.readAsDataURL(file);
+      });
+      const res = await api('/api/upload-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: state.slug, filename: file.name || 'paste.png', dataUrl }),
+      });
+      const ta = $('f-body');
+      const snippet = `![설명](${res.url})`;
+      insertTextUndoable(ta, snippet, 2, 4);
+      toast(`이미지 저장 완료: ${res.url}`);
+    }
+
+    function applyMdAction(action) {
+      const ta = $('f-body');
+      if (action === 'bold') wrapInline(ta, '**', '굵은 텍스트');
+      else if (action === 'italic') wrapInline(ta, '*', '기울임');
+      else if (action === 'code') wrapInline(ta, '`', 'code');
+      else if (action === 'link') insertLink(ta);
+      else if (action === 'h2') prefixLines(ta, '## ');
+      else if (action === 'h3') prefixLines(ta, '### ');
+      else if (action === 'quote') prefixLines(ta, '> ');
+      else if (action === 'codeblock') {
+        const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd) || '코드를 입력하세요';
+        const block = `\`\`\`text\n${sel}\n\`\`\``;
+        insertTextUndoable(ta, block, 3, 7);
+      } else if (action === 'details') {
+        const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd) || '내용을 입력하세요';
+        const block = `<details>\n<summary>원문 보기</summary>\n\n${sel}\n\n</details>`;
+        insertTextUndoable(ta, block, 19, 24);
+      } else if (action === 'compare') {
+        const block = `<div class="compare-grid">\n  <figure>\n    <figcaption>Before · 설명</figcaption>\n    <img src="/images/before.png" alt="Before" loading="lazy" />\n  </figure>\n  <figure>\n    <figcaption>After · 설명</figcaption>\n    <img src="/images/after.png" alt="After" loading="lazy" />\n  </figure>\n</div>`;
+        insertTextUndoable(ta, block, 43, 55);
+      } else if (action === 'image') {
+        $('img-picker').click();
+      }
+    }
+
+    document.querySelectorAll('[data-md]').forEach((btn) => {
+      btn.addEventListener('click', () => applyMdAction(btn.dataset.md));
+    });
+
+    $('img-picker').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (file) {
+        try { await uploadImageFile(file); } catch (err) { toast(err.message); }
+      }
+      e.target.value = '';
+    });
+
+    $('f-body').addEventListener('paste', async (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const item of items) {
+        if (item.type.startsWith('image/')) {
+          e.preventDefault();
+          const file = item.getAsFile();
+          if (file) {
+            try { await uploadImageFile(file); } catch (err) { toast(err.message); }
+          }
+          return;
+        }
+      }
+    });
+
+    const bodyWrap = $('body-wrap');
+    bodyWrap.addEventListener('dragover', (e) => { e.preventDefault(); bodyWrap.classList.add('drag-over'); });
+    bodyWrap.addEventListener('dragleave', () => bodyWrap.classList.remove('drag-over'));
+    bodyWrap.addEventListener('drop', async (e) => {
+      e.preventDefault();
+      bodyWrap.classList.remove('drag-over');
+      const file = [...(e.dataTransfer?.files || [])].find((f) => f.type.startsWith('image/'));
+      if (file) {
+        try { await uploadImageFile(file); } catch (err) { toast(err.message); }
+      }
+    });
+
+    $('f-body').addEventListener('keydown', (e) => {
+      const mod = e.metaKey || e.ctrlKey;
+      const key = e.key.toLowerCase();
+      if (mod && key === 'b') { e.preventDefault(); applyMdAction('bold'); return; }
+      if (mod && key === 'i') { e.preventDefault(); applyMdAction('italic'); return; }
+      if (mod && key === 'k') { e.preventDefault(); applyMdAction('link'); return; }
+      if (mod && (key === 'e' || e.key === '`')) { e.preventDefault(); applyMdAction('code'); return; }
+      if (mod && e.shiftKey && key === 'c') { e.preventDefault(); applyMdAction('codeblock'); return; }
+      if (e.key === 'Tab') {
+        e.preventDefault();
+        const ta = $('f-body');
+        if (e.shiftKey) {
+          const val = ta.value;
+          const lineStart = val.lastIndexOf('\n', ta.selectionStart - 1) + 1;
+          const lineEndIdx = val.indexOf('\n', ta.selectionEnd);
+          const lineEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
+          const block = val.slice(lineStart, lineEnd);
+          const outdented = block.split('\n').map((l) => l.replace(/^  /, '')).join('\n');
+          ta.setSelectionRange(lineStart, lineEnd);
+          insertTextUndoable(ta, outdented, 0, outdented.length);
+        } else if (ta.selectionStart !== ta.selectionEnd) {
+          prefixLines(ta, '  ');
+        } else {
+          insertTextUndoable(ta, '  ', 2, 2);
+        }
+      }
+    });
+
     // Track unsaved edits in form
     ['f-title', 'f-summary', 'f-category', 'f-date', 'f-series', 'f-order', 'f-tags', 'f-body'].forEach((id) => {
       $(id).addEventListener('input', () => {
-        state.dirty = true;
+        setDirty(true);
+        if (id === 'f-body') updateStats();
       });
     });
 

@@ -159,6 +159,23 @@ const server = http.createServer(async (req, res) => {
       return;
     }
 
+    if (req.method === 'POST' && url.pathname === '/api/upload-image') {
+      const body = await readJsonBody(req);
+      const { slug = 'img', filename = 'paste.png', dataUrl = '' } = body;
+      const match = String(dataUrl).match(/^data:image\/(png|jpeg|jpg|webp|gif);base64,([A-Za-z0-9+/=]+)$/);
+      if (!match) throw new Error('지원하지 않는 이미지 형식입니다 (png/jpg/webp/gif만 가능).');
+      const ext = match[1] === 'jpeg' ? 'jpg' : match[1];
+      const safePrefix = String(slug).replace(/[^a-z0-9-]/gi, '').slice(0, 32) || 'img';
+      const baseName = path.basename(filename, path.extname(filename)).replace(/[^a-z0-9-_]/gi, '').slice(0, 24);
+      const stamp = new Date().toISOString().replace(/[-:T.Z]/g, '').slice(2, 14);
+      const outName = `${safePrefix}-${baseName && baseName !== 'image' ? `${baseName}-` : ''}${stamp}.${ext}`;
+      const imagesDir = path.join(SITE_DIR, 'public/images');
+      fs.mkdirSync(imagesDir, { recursive: true });
+      fs.writeFileSync(path.join(imagesDir, outName), Buffer.from(match[2], 'base64'));
+      sendJson(res, 200, { ok: true, url: `/images/${outName}` });
+      return;
+    }
+
     if (req.method === 'POST' && url.pathname === '/api/publish') {
       const body = await readJsonBody(req);
       const { slug } = body;
