@@ -1,0 +1,54 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { localePath, otherLang, type Lang } from '@features/i18n';
+import {
+  estimateReadMin,
+  formatIsoDate,
+  getLocalizedPosts,
+  type PostSummary,
+} from '@features/posts';
+import PostReader from './PostReader.astro';
+
+interface Props {
+  lang: Lang;
+  entry: CollectionEntry<'posts'>;
+  slug: string;
+  altExists: boolean;
+}
+
+const { lang, entry, slug, altExists } = Astro.props;
+const altLang = otherLang(lang);
+const altHref = altExists ? localePath(altLang, `posts/${slug}/`) : localePath(altLang, 'blog/');
+
+const allPosts = await getLocalizedPosts(lang);
+const { Content } = await render(entry);
+
+const post: PostSummary = {
+  slug,
+  lang,
+  url: localePath(lang, `posts/${slug}/`),
+  title: entry.data.title,
+  summary: entry.data.summary,
+  date: formatIsoDate(entry.data.date),
+  category: entry.data.category,
+  tags: entry.data.tags,
+  series: entry.data.series,
+  seriesOrder: entry.data.seriesOrder,
+  readMin: estimateReadMin(entry.body, lang),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={post.title}
+  description={post.summary}
+  activeNav="post"
+  posts={allPosts}
+  altLangHref={altHref}
+  includeKatex={true}
+>
+  <PostReader lang={lang} post={post} altExists={altExists} altHref={altHref}>
+    <Content />
+  </PostReader>
+</BaseLayout>

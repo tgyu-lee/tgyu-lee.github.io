@@ -13,7 +13,7 @@ export default defineConfig({
     defaultLocale: 'ko',
     locales: ['ko', 'en'],
     routing: {
-      prefixDefaultLocale: true,
+      prefixDefaultLocale: false,
     },
   },
   integrations: [

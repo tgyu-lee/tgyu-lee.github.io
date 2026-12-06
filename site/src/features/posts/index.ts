@@ -1,5 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
-import type { Lang } from '@features/i18n';
+import { localePath, otherLang, type Lang } from '@features/i18n';
 
 export interface PostSummary {
   slug: string;
@@ -70,7 +70,7 @@ export async function getLocalizedPosts(lang: Lang): Promise<PostSummary[]> {
       {
         slug: meta.slug,
         lang,
-        url: `/${lang}/posts/${meta.slug}/`,
+        url: localePath(lang, `posts/${meta.slug}/`),
         title: entry.data.title,
         summary: entry.data.summary,
         date: formatIsoDate(entry.data.date),
@@ -123,4 +123,29 @@ export function buildSeriesStats(posts: PostSummary[]): SeriesStat[] {
     }
   }
   return [...map.values()].sort((a, b) => b.latestDate.localeCompare(a.latestDate));
+}
+
+export async function getStaticPostPaths(lang: Lang) {
+  const entries = await getPublishedEntries(lang);
+  const altEntries = await getPublishedEntries(otherLang(lang));
+  const altSlugs = new Set(
+    altEntries
+      .map((e) => extractPostIdentity(e.id)?.slug)
+      .filter((s): s is string => Boolean(s)),
+  );
+
+  return entries.flatMap((entry) => {
+    const meta = extractPostIdentity(entry.id);
+    if (!meta) return [];
+    return [
+      {
+        params: { slug: meta.slug },
+        props: {
+          entry,
+          slug: meta.slug,
+          altExists: altSlugs.has(meta.slug),
+        },
+      },
+    ];
+  });
 }

@@ -1,0 +1,19 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import { getStaticPostPaths } from '@features/posts';
+import PostPage from '@features/post-reader/PostPage.astro';
+
+export function getStaticPaths() {
+  return getStaticPostPaths('ko');
+}
+
+interface Props {
+  entry: CollectionEntry<'posts'>;
+  slug: string;
+  altExists: boolean;
+}
+
+const { entry, slug, altExists } = Astro.props;
+---
+
+<PostPage lang="ko" entry={entry} slug={slug} altExists={altExists} />

@@ -27,10 +27,13 @@ tgyu-lee-tech-blog/
 │       │   ├── topic-treemap/       # Desktop-only scalable proportional treemap + downward tooltip
 │       │   ├── series-strip/        # Optional collapsible series grid
 │       │   ├── post-explorer/       # Home Latest 5 + Blog paginated/filterable explorer + custom Optic Glass sort popover
+│       │   ├── home-page/           # Home page composition
+│       │   ├── blog-page/           # Blog page composition
+│       │   ├── about-page/          # About page composition
 │       │   └── post-reader/         # Pretendard prose, 한국어|English toggle, lazy Mermaid
 │       ├── layouts/
 │       │   └── BaseLayout.astro
-│       ├── pages/                   # /, /[lang]/, /[lang]/blog, /[lang]/about, /[lang]/posts/[slug]
+│       ├── pages/                   # / (KO default), /blog, /about, /posts/[slug], /en/*
 │       └── styles/
 │           └── global.css
 ├── blog-writing-pipeline/           # Content automation & validation scripts (project unit)

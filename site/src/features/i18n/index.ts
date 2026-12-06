@@ -81,12 +81,17 @@ export function otherLang(lang: Lang): Lang {
 
 export function localePath(lang: Lang, subPath = ''): string {
   const clean = subPath.replace(/^\/+/, '');
-  return clean ? `/${lang}/${clean}` : `/${lang}/`;
+  if (lang === 'ko') {
+    return clean ? `/${clean}` : '/';
+  }
+  return clean ? `/en/${clean}` : '/en/';
 }
 
 export function swapLocaleInPath(pathname: string, target: Lang): string {
-  if (/^\/(ko|en)(\/|$)/.test(pathname)) {
-    return pathname.replace(/^\/(ko|en)(?=\/|$)/, `/${target}`);
+  const withoutEn = pathname.replace(/^\/en(?=\/|$)/, '') || '/';
+  const normalized = withoutEn.startsWith('/') ? withoutEn : `/${withoutEn}`;
+  if (target === 'ko') {
+    return normalized;
   }
-  return localePath(target);
+  return normalized === '/' ? '/en/' : `/en${normalized}`;
 }

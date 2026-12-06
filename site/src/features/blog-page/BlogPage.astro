@@ -1,14 +1,14 @@
 ---
 import BaseLayout from '@layouts/BaseLayout.astro';
-import { getCopy, LANGS, type Lang } from '@features/i18n';
+import { getCopy, type Lang } from '@features/i18n';
 import { buildCategoryStats, getLocalizedPosts } from '@features/posts';
 import PostExplorer from '@features/post-explorer/PostExplorer.astro';
 
-export function getStaticPaths() {
-  return LANGS.map((lang) => ({ params: { lang } }));
+interface Props {
+  lang: Lang;
 }
 
-const lang = Astro.params.lang as Lang;
+const { lang } = Astro.props;
 const copy = getCopy(lang);
 const posts = await getLocalizedPosts(lang);
 const categories = buildCategoryStats(posts);
