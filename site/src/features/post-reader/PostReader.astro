@@ -68,34 +68,24 @@ const enHref = lang === 'en' ? post.url : altHref;
     </div>
   </div>
 
-  <header class="space-y-3 pb-5 border-b c-border">
-    <div class="flex items-center gap-2 font-mono-ui text-xs c-faint tnum flex-wrap">
-      {post.draft && (
-        <span class="px-1.5 py-0.5 rounded-md border c-border c-subtle c-fg font-semibold text-[10px]">
-          DRAFT
-        </span>
-      )}
+  <header class:list={['space-y-3', !post.series && 'pb-5 border-b c-border']}>
+    <div class="flex items-center gap-2.5 font-mono-ui text-xs c-faint tnum flex-wrap">
       <a
         href={`${localePath(lang, 'blog/')}?category=${encodeURIComponent(post.category)}`}
-        class="c-muted hover:c-fg font-medium"
+        class="tactile inline-flex items-center px-2.5 py-0.5 rounded-[7px] border c-border c-subtle c-fg font-medium text-[11.5px] leading-snug hover:border-[var(--c-border-hi)]"
       >
         {post.category}
       </a>
-      {post.series && (
-        <>
-          <span>·</span>
-          <a
-            href={`${localePath(lang, 'blog/')}?series=${encodeURIComponent(post.series)}`}
-            class="c-muted hover:c-fg underline underline-offset-4"
-          >
-            {post.series}{post.seriesOrder ? ` #${post.seriesOrder}` : ''}
-          </a>
-        </>
+      {post.draft && (
+        <span class="px-1.5 py-0.5 rounded-[5px] border border-[var(--c-border-hi)] c-fg font-semibold text-[10px]">
+          DRAFT
+        </span>
       )}
-      <span>·</span>
-      <time datetime={post.date}>{post.date}</time>
-      <span>·</span>
-      <span>{post.readMin} min</span>
+      <span class="inline-flex items-center gap-1.5">
+        <time datetime={post.date}>{post.date}</time>
+        <span>·</span>
+        <span>{post.readMin} min</span>
+      </span>
     </div>
 
     <h1 class="text-2xl sm:text-[1.75rem] font-bold tracking-[-0.025em] leading-[1.34] balance c-fg">
@@ -112,6 +102,25 @@ const enHref = lang === 'en' ? post.url : altHref;
             #{tag}
           </a>
         ))}
+      </div>
+    )}
+
+    {post.series && (
+      <div class="pt-2">
+        <a
+          href={`${localePath(lang, 'blog/')}?series=${encodeURIComponent(post.series)}`}
+          class="tactile flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-[11px] border c-border hover:border-[var(--c-border-hi)] hover:bg-[var(--c-hover)]"
+        >
+          <span class="flex items-center gap-2.5 min-w-0">
+            <span class="text-[11px] font-medium c-faint shrink-0">{copy.series}</span>
+            <span class="w-px h-3 bg-[var(--c-border-hi)] opacity-70 shrink-0" aria-hidden="true" />
+            <span class="text-[13px] font-semibold c-fg truncate">{post.series}</span>
+            {post.seriesOrder && (
+              <span class="font-mono-ui text-xs c-muted tnum shrink-0">#{post.seriesOrder}</span>
+            )}
+          </span>
+          <span class="text-xs c-muted shrink-0" aria-hidden="true">→</span>
+        </a>
       </div>
     )}
   </header>
