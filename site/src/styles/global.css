@@ -482,6 +482,47 @@ input:focus:not(:focus-visible) {
   margin-top: 0.875rem;
 }
 
+.article-prose .compare-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.625rem;
+  margin: 0.75rem 0 1.25rem;
+}
+
+@media (max-width: 600px) {
+  .article-prose .compare-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.article-prose .compare-grid figure {
+  margin: 0;
+  border: 1px solid var(--c-border);
+  border-radius: 0.75rem;
+  background: var(--c-subtle);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.article-prose .compare-grid figcaption {
+  padding: 0.35rem 0.625rem;
+  font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--c-muted);
+  border-bottom: 1px solid var(--c-border);
+  line-height: 1.3;
+}
+
+.article-prose .compare-grid img {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 0;
+  border-radius: 0;
+}
+
 .mermaid-diagram {
   margin: 1.75rem 0;
   padding: 1.25rem;
