@@ -150,7 +150,12 @@ const enHref = lang === 'en' ? post.url : altHref;
     for (let i = 0; i < codeNodes.length; i += 1) {
       const node = codeNodes[i];
       const host = node.closest('.expressive-code') ?? node.closest('pre') ?? node;
-      const source = (node.textContent ?? '').trim();
+      const ecLines = node.querySelectorAll<HTMLElement>('.ec-line');
+      const source = (
+        ecLines.length > 0
+          ? Array.from(ecLines, (line) => line.textContent ?? '').join('\n')
+          : (node.textContent ?? '')
+      ).trim();
       if (!source) continue;
 
       const wrapper = document.createElement('div');
