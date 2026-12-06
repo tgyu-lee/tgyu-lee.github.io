@@ -5,6 +5,7 @@
 
   /* Light Mode (Optic Glass Monochrome) */
   --c-bg: #f5f6f8;
+  --header-bar-bg: rgba(245, 246, 248, 0.94);
   --c-solid: #ffffff;
   --c-subtle: rgba(15, 23, 42, 0.045);
   --c-hover: rgba(15, 23, 42, 0.048);
@@ -59,6 +60,7 @@
 :root[data-theme="dark"] {
   /* Comfortable Reading Charcoal Standard */
   --c-bg: #13161c;
+  --header-bar-bg: rgba(19, 22, 28, 0.94);
   --c-solid: #1b1f27;
   --c-subtle: rgba(255, 255, 255, 0.065);
   --c-hover: rgba(255, 255, 255, 0.065);
@@ -125,6 +127,7 @@ html {
   background-color: var(--c-bg);
   color: var(--c-fg);
   word-break: keep-all;
+  scroll-padding-top: 4.25rem;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -216,6 +219,13 @@ input:focus:not(:focus-visible) {
 }
 
 /* Optical Glass Primitives (Sparse, flat compositor budget -> 120fps) */
+.optic-header-bar {
+  background-color: var(--header-bar-bg);
+  border-bottom: 1px solid var(--c-border);
+  backdrop-filter: blur(18px) saturate(150%);
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+}
+
 .optic-capsule {
   position: relative;
   isolation: isolate;

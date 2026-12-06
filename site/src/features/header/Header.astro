@@ -16,10 +16,10 @@ const switchHref = altLangHref ?? swapLocaleInPath(Astro.url.pathname, nextLang)
 const showPill = activeNav === 'home' || activeNav === 'blog';
 ---
 
-<header class="relative z-30 pt-3 sm:pt-3.5 px-4 sm:px-8 flex justify-center">
+<header class="sticky top-0 z-30 w-full optic-header-bar">
   <nav
     aria-label="Primary"
-    class="optic-capsule rounded-full pl-3.5 sm:pl-4 pr-1.5 py-1.5 flex items-center justify-between gap-2 sm:gap-4 w-full max-w-4xl"
+    class="max-w-4xl mx-auto px-4 sm:px-8 h-14 flex items-center justify-between gap-2 sm:gap-4"
   >
     <div class="flex items-center gap-2 sm:gap-4 min-w-0">
       <a
