@@ -678,6 +678,10 @@
       const title = $('n-title').value.trim();
       const category = $('n-category').value.trim() || 'AI Workflow';
       const series = $('n-series').value.trim();
+      if (state.posts.some((p) => p.slug === slug)) {
+        toast(`이미 사용 중인 슬러그입니다: ${slug}`);
+        return;
+      }
       try {
         await api('/api/post', {
           method: 'POST',

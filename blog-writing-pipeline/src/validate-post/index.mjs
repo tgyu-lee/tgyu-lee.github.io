@@ -58,9 +58,14 @@ const publishedByLang = { ko: new Set(), en: new Set() };
 let totalChecked = 0;
 
 for (const lang of ['ko', 'en']) {
+  const seenSlugs = new Set();
   for (const { slug, filePath } of listPosts(lang)) {
     totalChecked += 1;
     const rel = path.relative(repoRoot, filePath);
+    if (seenSlugs.has(slug)) {
+      errors.push(`${rel}: duplicate slug "${slug}" in ${lang}/ (check .md vs .mdx)`);
+    }
+    seenSlugs.add(slug);
     const content = fs.readFileSync(filePath, 'utf8');
     const fm = parseFrontmatter(content);
 

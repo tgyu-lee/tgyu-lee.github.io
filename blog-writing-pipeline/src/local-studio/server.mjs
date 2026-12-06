@@ -117,6 +117,9 @@ const server = http.createServer(async (req, res) => {
       assertValidSlug(slug);
 
       if (createPair) {
+        if (fs.existsSync(getPostFilePath('ko', slug)) || fs.existsSync(getPostFilePath('en', slug))) {
+          throw new Error(`이미 사용 중인 slug입니다: "${slug}". 다른 슬러그를 입력해 주세요.`);
+        }
         const today = new Date().toISOString().slice(0, 10);
         const category = (frontmatter?.category || 'AI Workflow').trim();
         const base = {
