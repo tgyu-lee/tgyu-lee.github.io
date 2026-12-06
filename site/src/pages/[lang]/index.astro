@@ -1,0 +1,25 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { LANGS, type Lang } from '@features/i18n';
+import { buildCategoryStats, buildSeriesStats, getLocalizedPosts } from '@features/posts';
+import TopicTreemap from '@features/topic-treemap/TopicTreemap.astro';
+import SeriesStrip from '@features/series-strip/SeriesStrip.astro';
+import PostExplorer from '@features/post-explorer/PostExplorer.astro';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const posts = await getLocalizedPosts(lang);
+const categories = buildCategoryStats(posts);
+const seriesList = buildSeriesStats(posts);
+---
+
+<BaseLayout lang={lang} activeNav="home" posts={posts}>
+  <main class="max-w-4xl mx-auto px-4 sm:px-8 pt-5 sm:pt-6 pb-12 space-y-5">
+    <TopicTreemap lang={lang} categories={categories} />
+    <SeriesStrip lang={lang} seriesList={seriesList} />
+    <PostExplorer lang={lang} mode="home" posts={posts} />
+  </main>
+</BaseLayout>

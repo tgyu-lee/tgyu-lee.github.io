@@ -1,0 +1,54 @@
+---
+import { ICONS } from '@features/icons';
+---
+
+<button
+  type="button"
+  data-theme-toggle
+  class="tactile h-8 w-8 rounded-full inline-flex items-center justify-center c-muted hover:c-fg cursor-pointer shrink-0"
+  aria-label="Toggle color theme"
+>
+  <span data-icon-moon class="inline-flex items-center justify-center" set:html={ICONS.moon} />
+  <span data-icon-sun class="hidden items-center justify-center" set:html={ICONS.sun} />
+</button>
+
+<script>
+  const STORAGE_KEY = 'tgyu-theme';
+
+  function applyTheme(theme: 'light' | 'dark'): void {
+    document.documentElement.dataset.theme = theme;
+    document.querySelectorAll<HTMLElement>('[data-theme-toggle]').forEach((btn) => {
+      const moon = btn.querySelector<HTMLElement>('[data-icon-moon]');
+      const sun = btn.querySelector<HTMLElement>('[data-icon-sun]');
+      if (moon && sun) {
+        moon.classList.toggle('hidden', theme === 'dark');
+        moon.classList.toggle('inline-flex', theme !== 'dark');
+        sun.classList.toggle('hidden', theme !== 'dark');
+        sun.classList.toggle('inline-flex', theme === 'dark');
+      }
+    });
+    window.dispatchEvent(new CustomEvent('themechange', { detail: { theme } }));
+  }
+
+  function currentTheme(): 'light' | 'dark' {
+    return document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+  }
+
+  function toggleTheme(): void {
+    const next = currentTheme() === 'dark' ? 'light' : 'dark';
+    try {
+      localStorage.setItem(STORAGE_KEY, next);
+    } catch {
+      // ignore storage restrictions
+    }
+    applyTheme(next);
+  }
+
+  applyTheme(currentTheme());
+
+  document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((btn) => {
+    btn.addEventListener('click', toggleTheme);
+  });
+
+  window.addEventListener('app:toggle-theme', toggleTheme);
+</script>

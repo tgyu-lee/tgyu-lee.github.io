@@ -1,0 +1,98 @@
+---
+import { getCopy, localePath, type Lang } from '@features/i18n';
+import { ICONS } from '@features/icons';
+import type { SeriesStat } from '@features/posts';
+
+interface Props {
+  lang: Lang;
+  seriesList: SeriesStat[];
+}
+
+const { lang, seriesList } = Astro.props;
+const copy = getCopy(lang);
+const hiddenDesktop = Math.max(0, seriesList.length - 3);
+---
+
+{seriesList.length > 0 && (
+  <section class="space-y-2" data-series-section>
+    <div class="flex items-center justify-between px-0.5">
+      <h2 class="text-xs font-semibold tracking-tight c-muted">{copy.series}</h2>
+      {seriesList.length > 2 && (
+        <button
+          type="button"
+          data-series-toggle
+          data-more-label={copy.more}
+          data-less-label={copy.less}
+          data-total={String(seriesList.length)}
+          class:list={[
+            'tactile font-mono-ui text-[11px] c-faint hover:c-fg cursor-pointer',
+            hiddenDesktop === 0 ? 'sm:hidden' : '',
+          ]}
+        >
+          +{hiddenDesktop > 0 ? hiddenDesktop : seriesList.length - 2} {copy.more}
+        </button>
+      )}
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" data-series-grid>
+      {seriesList.map((series, idx) => {
+        const href = `${localePath(lang, 'blog/')}?series=${encodeURIComponent(series.name)}`;
+        return (
+          <a
+            href={href}
+            data-series-item
+            data-series-index={String(idx)}
+            class:list={[
+              'crystal-tile rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 group min-w-0',
+              idx >= 2 && idx < 3 ? 'hidden sm:flex' : '',
+              idx >= 3 ? 'hidden' : '',
+            ]}
+          >
+            <span class="text-[0.8125rem] font-medium tracking-[-0.015em] c-fg truncate">
+              {series.name}
+            </span>
+            <span class="inline-flex items-center gap-1.5 shrink-0">
+              <span class="font-mono-ui text-[11px] c-faint tnum">{series.count}</span>
+              <span
+                class="c-faint group-hover:c-fg group-hover:translate-x-0.5 transition-transform inline-flex"
+                set:html={ICONS.arrowRight}
+              />
+            </span>
+          </a>
+        );
+      })}
+    </div>
+  </section>
+)}
+
+<script>
+  const section = document.querySelector<HTMLElement>('[data-series-section]');
+  const btn = section?.querySelector<HTMLButtonElement>('[data-series-toggle]');
+  const items = section ? Array.from(section.querySelectorAll<HTMLElement>('[data-series-item]')) : [];
+
+  if (btn && items.length > 0) {
+    let expanded = false;
+    const moreLabel = btn.dataset.moreLabel ?? 'more';
+    const lessLabel = btn.dataset.lessLabel ?? 'Less';
+
+    const sync = () => {
+      const cap = window.innerWidth < 640 ? 2 : 3;
+      const hiddenCount = Math.max(0, items.length - cap);
+      btn.classList.toggle('hidden', hiddenCount === 0);
+      btn.textContent = expanded ? lessLabel : `+${hiddenCount} ${moreLabel}`;
+
+      items.forEach((el, idx) => {
+        const hide = !expanded && idx >= cap;
+        el.classList.toggle('hidden', hide);
+        el.classList.toggle('flex', !hide);
+      });
+    };
+
+    btn.addEventListener('click', () => {
+      expanded = !expanded;
+      sync();
+    });
+    window.addEventListener('resize', sync, { passive: true });
+    sync();
+  }
+</script>

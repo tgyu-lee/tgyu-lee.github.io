@@ -1,0 +1,87 @@
+---
+import { getCopy, localePath, otherLang, swapLocaleInPath, type Lang } from '@features/i18n';
+import { ICONS } from '@features/icons';
+import ThemeToggle from '@features/theme/ThemeToggle.astro';
+
+interface Props {
+  lang: Lang;
+  activeNav: 'home' | 'blog' | 'about' | 'post';
+  altLangHref?: string;
+}
+
+const { lang, activeNav, altLangHref } = Astro.props;
+const copy = getCopy(lang);
+const nextLang = otherLang(lang);
+const switchHref = altLangHref ?? swapLocaleInPath(Astro.url.pathname, nextLang);
+const showPill = activeNav === 'home' || activeNav === 'blog';
+---
+
+<header class="sticky top-0 z-30 pt-3 sm:pt-3.5 px-3 sm:px-4 flex justify-center pointer-events-none">
+  <nav
+    aria-label="Primary"
+    class="optic-capsule pointer-events-auto rounded-full pl-3.5 sm:pl-4 pr-1.5 py-1.5 flex items-center justify-between gap-2 sm:gap-4 w-full max-w-3xl"
+  >
+    <div class="flex items-center gap-2 sm:gap-4 min-w-0">
+      <a
+        href={localePath(lang, 'about/')}
+        class:list={[
+          'tactile text-[0.84rem] sm:text-sm font-semibold tracking-[-0.02em] shrink-0 whitespace-nowrap',
+          activeNav === 'about'
+            ? 'c-fg underline underline-offset-4'
+            : 'c-fg hover:opacity-75',
+        ]}
+      >
+        tgyu-lee
+      </a>
+
+      <div
+        class="relative inline-flex items-center p-[3px] rounded-full c-subtle text-xs shrink-0"
+        data-glide-group
+      >
+        {showPill && <div class="glide-pill" aria-hidden="true" />}
+        <a
+          href={localePath(lang)}
+          data-active={activeNav === 'home' ? 'true' : 'false'}
+          class:list={[
+            'tactile relative z-10 px-2.5 sm:px-3 py-1 rounded-full whitespace-nowrap',
+            activeNav === 'home' ? 'c-fg font-medium' : 'c-muted hover:c-fg',
+          ]}
+        >
+          {copy.home}
+        </a>
+        <a
+          href={localePath(lang, 'blog/')}
+          data-active={activeNav === 'blog' ? 'true' : 'false'}
+          class:list={[
+            'tactile relative z-10 px-2.5 sm:px-3 py-1 rounded-full whitespace-nowrap',
+            activeNav === 'blog' ? 'c-fg font-medium' : 'c-muted hover:c-fg',
+          ]}
+        >
+          {copy.blog}
+        </a>
+      </div>
+    </div>
+
+    <div class="flex items-center gap-0.5 shrink-0">
+      <button
+        type="button"
+        data-cmd-open
+        class="tactile h-8 w-8 sm:w-auto sm:px-2.5 rounded-full inline-flex items-center justify-center gap-1.5 c-muted hover:c-fg cursor-pointer shrink-0"
+        aria-label="Open command search"
+      >
+        <span class="inline-flex items-center justify-center" set:html={ICONS.search} />
+        <kbd class="hidden sm:inline font-mono-ui text-[11px] leading-none opacity-75">⌘K</kbd>
+      </button>
+
+      <a
+        href={switchHref}
+        class="tactile h-8 px-2 rounded-full inline-flex items-center justify-center font-mono-ui text-[11px] font-medium leading-none c-fg hover:opacity-75 shrink-0"
+        aria-label={lang === 'ko' ? 'Switch to English' : '한국어로 전환'}
+      >
+        {lang.toUpperCase()}
+      </a>
+
+      <ThemeToggle />
+    </div>
+  </nav>
+</header>

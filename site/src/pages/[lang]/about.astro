@@ -1,0 +1,22 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { getCopy, LANGS, type Lang } from '@features/i18n';
+import { getLocalizedPosts } from '@features/posts';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+
+const lang = Astro.params.lang as Lang;
+const copy = getCopy(lang);
+const posts = await getLocalizedPosts(lang);
+---
+
+<BaseLayout lang={lang} title={copy.about} activeNav="about" posts={posts}>
+  <main class="max-w-2xl mx-auto px-4 sm:px-8 pt-8 sm:pt-10 pb-16 space-y-6">
+    <h1 class="text-xl font-bold tracking-[-0.025em] c-fg">{copy.about}</h1>
+    <div class="optic-panel rounded-2xl p-10 text-center">
+      <p class="font-mono-ui text-xs c-faint">tgyu-lee</p>
+    </div>
+  </main>
+</BaseLayout>

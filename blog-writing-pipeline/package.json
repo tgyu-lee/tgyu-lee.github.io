@@ -1,0 +1,11 @@
+{
+  "name": "blog-writing-pipeline",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "scaffold": "node src/scaffold-post/index.mjs",
+    "validate": "node src/validate-post/index.mjs",
+    "publish-check": "node src/publish-post/index.mjs"
+  }
+}

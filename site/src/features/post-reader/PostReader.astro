@@ -1,0 +1,180 @@
+---
+import { getCopy, localePath, type Lang } from '@features/i18n';
+import { ICONS } from '@features/icons';
+import type { PostSummary } from '@features/posts';
+
+interface Props {
+  lang: Lang;
+  post: PostSummary;
+  altExists: boolean;
+  altHref: string;
+}
+
+const { lang, post, altExists, altHref } = Astro.props;
+const copy = getCopy(lang);
+const koHref = lang === 'ko' ? post.url : altHref;
+const enHref = lang === 'en' ? post.url : altHref;
+---
+
+<article class="max-w-2xl mx-auto px-4 sm:px-6 pt-7 pb-16 space-y-7">
+  <div class="flex items-center justify-between gap-3">
+    <a
+      href={localePath(lang, 'blog/')}
+      class="tactile inline-flex items-center gap-1.5 text-xs font-medium c-muted hover:c-fg"
+    >
+      <span class="inline-flex" set:html={ICONS.arrowLeft} />
+      <span>{copy.backBlog}</span>
+    </a>
+
+    <!-- Clean 한국어 | English gliding toggle -->
+    <div
+      class="relative inline-flex items-center p-[3px] rounded-full border c-border c-subtle text-xs"
+      data-glide-group
+    >
+      <div class="glide-pill" aria-hidden="true" />
+      {lang === 'ko' || altExists ? (
+        <a
+          href={koHref}
+          data-active={lang === 'ko' ? 'true' : 'false'}
+          class:list={[
+            'tactile relative z-10 px-2.5 py-1 rounded-full whitespace-nowrap',
+            lang === 'ko' ? 'c-fg font-medium' : 'c-muted hover:c-fg',
+          ]}
+        >
+          {copy.langKo}
+        </a>
+      ) : (
+        <span class="relative z-10 px-2.5 py-1 rounded-full whitespace-nowrap c-faint opacity-50 cursor-not-allowed">
+          {copy.langKo}
+        </span>
+      )}
+
+      {lang === 'en' || altExists ? (
+        <a
+          href={enHref}
+          data-active={lang === 'en' ? 'true' : 'false'}
+          class:list={[
+            'tactile relative z-10 px-2.5 py-1 rounded-full whitespace-nowrap',
+            lang === 'en' ? 'c-fg font-medium' : 'c-muted hover:c-fg',
+          ]}
+        >
+          {copy.langEn}
+        </a>
+      ) : (
+        <span class="relative z-10 px-2.5 py-1 rounded-full whitespace-nowrap c-faint opacity-50 cursor-not-allowed">
+          {copy.langEn}
+        </span>
+      )}
+    </div>
+  </div>
+
+  <header class="space-y-3 pb-5 border-b c-border">
+    <div class="flex items-center gap-2 font-mono-ui text-xs c-faint tnum flex-wrap">
+      <a
+        href={`${localePath(lang, 'blog/')}?category=${encodeURIComponent(post.category)}`}
+        class="c-muted hover:c-fg font-medium"
+      >
+        {post.category}
+      </a>
+      {post.series && (
+        <>
+          <span>·</span>
+          <a
+            href={`${localePath(lang, 'blog/')}?series=${encodeURIComponent(post.series)}`}
+            class="c-muted hover:c-fg underline underline-offset-4"
+          >
+            {post.series}{post.seriesOrder ? ` #${post.seriesOrder}` : ''}
+          </a>
+        </>
+      )}
+      <span>·</span>
+      <time datetime={post.date}>{post.date}</time>
+      <span>·</span>
+      <span>{post.readMin} min</span>
+    </div>
+
+    <h1 class="text-2xl sm:text-[1.75rem] font-bold tracking-[-0.025em] leading-[1.34] balance c-fg">
+      {post.title}
+    </h1>
+
+    {post.tags.length > 0 && (
+      <div class="flex flex-wrap gap-1.5 pt-0.5">
+        {post.tags.map((tag) => (
+          <a
+            href={`${localePath(lang, 'blog/')}?q=${encodeURIComponent(tag)}`}
+            class="tactile font-mono-ui text-[11px] px-2 py-0.5 rounded-md c-subtle c-muted hover:c-fg"
+          >
+            #{tag}
+          </a>
+        ))}
+      </div>
+    )}
+  </header>
+
+  <div class="article-prose" data-article-body>
+    <slot />
+  </div>
+</article>
+
+<script>
+  /**
+   * Lazy Mermaid loader: ships 0 KB on Home/Blog and only imports Mermaid
+   * if this article actually contains a ```mermaid code fence.
+   */
+  async function renderMermaidBlocks(): Promise<void> {
+    const body = document.querySelector<HTMLElement>('[data-article-body]');
+    if (!body) return;
+
+    const codeNodes = Array.from(
+      body.querySelectorAll<HTMLElement>(
+        'pre[data-language="mermaid"], code.language-mermaid',
+      ),
+    );
+    if (codeNodes.length === 0) return;
+
+    const { default: mermaid } = await import('mermaid');
+    const isDark = document.documentElement.dataset.theme === 'dark';
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'loose',
+      theme: isDark ? 'dark' : 'neutral',
+      fontFamily: '"Pretendard Variable", "Pretendard", -apple-system, sans-serif',
+    });
+
+    for (let i = 0; i < codeNodes.length; i += 1) {
+      const node = codeNodes[i];
+      const host = node.closest('.expressive-code') ?? node.closest('pre') ?? node;
+      const source = (node.textContent ?? '').trim();
+      if (!source) continue;
+
+      const wrapper = document.createElement('div');
+      wrapper.className = 'mermaid-diagram';
+      wrapper.dataset.mermaidSource = source;
+
+      const { svg } = await mermaid.render(`mmd-${i}-${Date.now()}`, source);
+      wrapper.innerHTML = svg;
+      host.replaceWith(wrapper);
+    }
+
+    window.addEventListener('themechange', async () => {
+      const darkNow = document.documentElement.dataset.theme === 'dark';
+      mermaid.initialize({
+        startOnLoad: false,
+        securityLevel: 'loose',
+        theme: darkNow ? 'dark' : 'neutral',
+        fontFamily: '"Pretendard Variable", "Pretendard", -apple-system, sans-serif',
+      });
+      const diagrams = Array.from(body.querySelectorAll<HTMLElement>('[data-mermaid-source]'));
+      for (let i = 0; i < diagrams.length; i += 1) {
+        const el = diagrams[i];
+        const src = el.dataset.mermaidSource ?? '';
+        if (!src) continue;
+        const { svg } = await mermaid.render(`mmd-re-${i}-${Date.now()}`, src);
+        el.innerHTML = svg;
+      }
+    });
+  }
+
+  renderMermaidBlocks();
+</script>

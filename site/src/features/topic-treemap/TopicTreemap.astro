@@ -1,0 +1,122 @@
+---
+import { getCopy, localePath, type Lang } from '@features/i18n';
+import { ICONS } from '@features/icons';
+import type { CategoryStat } from '@features/posts';
+import { layoutTreemap } from './layout';
+
+interface Props {
+  lang: Lang;
+  categories: CategoryStat[];
+}
+
+const { lang, categories } = Astro.props;
+const copy = getCopy(lang);
+const rects = layoutTreemap(categories);
+---
+
+<!-- Hidden on mobile as requested: clean desktop-only proportional topic treemap -->
+<section class="hidden sm:block optic-panel relative z-20 rounded-2xl p-3" aria-label="Topics">
+  {categories.length === 0 ? (
+    <div class="h-36 rounded-xl border border-dashed c-border flex items-center justify-center">
+      <span class="font-mono-ui text-xs c-faint">{copy.noPostsYet}</span>
+    </div>
+  ) : (
+    <div id="treemap-stage" class="relative w-full h-[11.5rem]">
+      <div id="treemap-tooltip" role="tooltip" data-visible="false" class="optic-tooltip rounded-xl px-3 py-2" />
+      {rects.map((rect) => {
+        const compact = rect.w < 24 || rect.h < 45;
+        const visibleTags = rect.topTags.slice(0, compact ? 2 : 3);
+        const fullTags = rect.topTags.map((tag) => `#${tag}`).join('  ');
+        const href = `${localePath(lang, 'blog/')}?category=${encodeURIComponent(rect.name)}`;
+        return (
+          <div
+            style={`position:absolute; left:${rect.x}%; top:${rect.y}%; width:${rect.w}%; height:${rect.h}%; padding:0.25rem;`}
+          >
+            <a
+              href={href}
+              data-tip-name={rect.name}
+              data-tip-count={String(rect.count)}
+              data-tip-tags={fullTags}
+              class="crystal-tile w-full h-full rounded-xl p-3 text-left flex flex-col justify-between group"
+            >
+              <div class="flex items-baseline justify-between gap-2 min-w-0">
+                <span data-tip-title-el class="text-[0.8125rem] font-semibold tracking-[-0.015em] c-fg truncate">
+                  {rect.name}
+                </span>
+                <span class="font-mono-ui text-xs c-muted tnum shrink-0">{rect.count}</span>
+              </div>
+              <div class="flex items-center justify-between gap-2 min-w-0">
+                <div data-tip-tags-el class="flex items-center gap-1.5 font-mono-ui text-[0.6875rem] c-faint truncate">
+                  {visibleTags.map((tag) => <span>#{tag}</span>)}
+                </div>
+                <span
+                  class="c-muted opacity-0 group-hover:opacity-100 transition-opacity inline-flex shrink-0"
+                  set:html={ICONS.arrowUpRight}
+                />
+              </div>
+            </a>
+          </div>
+        );
+      })}
+    </div>
+  )}
+</section>
+
+<script>
+  const container = document.getElementById('treemap-stage');
+  const tip = document.getElementById('treemap-tooltip');
+
+  if (container && tip) {
+    const escapeHtml = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const showTip = (tile: HTMLElement) => {
+      const titleEl = tile.querySelector<HTMLElement>('[data-tip-title-el]');
+      const tagsEl = tile.querySelector<HTMLElement>('[data-tip-tags-el]');
+      const isTruncated =
+        (titleEl !== null && titleEl.scrollWidth > titleEl.clientWidth + 1) ||
+        (tagsEl !== null && tagsEl.scrollWidth > tagsEl.clientWidth + 1);
+
+      if (!isTruncated) {
+        tip.dataset.visible = 'false';
+        return;
+      }
+
+      const name = tile.dataset.tipName ?? '';
+      const count = tile.dataset.tipCount ?? '';
+      const tags = tile.dataset.tipTags ?? '';
+
+      tip.innerHTML = `
+        <div class="flex items-baseline justify-between gap-3">
+          <span class="text-xs font-semibold c-fg whitespace-nowrap">${escapeHtml(name)}</span>
+          <span class="font-mono-ui text-[11px] c-muted tnum">${escapeHtml(count)}</span>
+        </div>
+        ${tags ? `<div class="font-mono-ui text-[10.5px] c-faint whitespace-nowrap mt-0.5">${escapeHtml(tags)}</div>` : ''}
+      `;
+
+      const cRect = container.getBoundingClientRect();
+      const tRect = tile.getBoundingClientRect();
+      const tipWidth = tip.offsetWidth || 160;
+
+      let left = tRect.left - cRect.left + (tRect.width - tipWidth) / 2;
+      left = Math.max(4, Math.min(cRect.width - tipWidth - 4, left));
+
+      // Consistently position tooltip below the tile
+      const top = tRect.bottom - cRect.top + 6;
+      tip.style.left = `${left}px`;
+      tip.style.top = `${top}px`;
+      tip.dataset.visible = 'true';
+    };
+
+    const hideTip = () => {
+      tip.dataset.visible = 'false';
+    };
+
+    container.querySelectorAll<HTMLElement>('[data-tip-name]').forEach((tile) => {
+      tile.addEventListener('mouseenter', () => showTip(tile));
+      tile.addEventListener('focus', () => showTip(tile));
+      tile.addEventListener('blur', hideTip);
+    });
+    container.addEventListener('mouseleave', hideTip);
+  }
+</script>

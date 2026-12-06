@@ -1,0 +1,90 @@
+---
+import '@styles/global.css';
+import { getCopy, type Lang } from '@features/i18n';
+import type { PostSummary } from '@features/posts';
+import Header from '@features/header/Header.astro';
+import CommandPalette from '@features/command-palette/CommandPalette.astro';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description?: string;
+  activeNav: 'home' | 'blog' | 'about' | 'post';
+  posts: PostSummary[];
+  altLangHref?: string;
+  includeKatex?: boolean;
+}
+
+const {
+  lang,
+  title,
+  description,
+  activeNav,
+  posts,
+  altLangHref,
+  includeKatex = false,
+} = Astro.props;
+
+const copy = getCopy(lang);
+const pageTitle = title ? `${title} · ${copy.siteTitle}` : copy.siteTitle;
+const pageDesc = description ?? copy.siteDescription;
+---
+
+<!doctype html>
+<html lang={lang} data-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={pageDesc} />
+    <title>{pageTitle}</title>
+
+    <!-- FOUC-free theme initialization before first paint -->
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('tgyu-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          document.documentElement.dataset.theme =
+            saved === 'dark' || saved === 'light' ? saved : prefersDark ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
+
+    <!-- Pretendard Variable (Dynamic Subset) & JetBrains Mono -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap"
+    />
+
+    {includeKatex && (
+      <link
+        rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css"
+        crossorigin="anonymous"
+      />
+    )}
+  </head>
+  <body class="min-h-dvh flex flex-col">
+    <Header lang={lang} activeNav={activeNav} altLangHref={altLangHref} />
+
+    <div class="flex-1">
+      <slot />
+    </div>
+
+    <CommandPalette lang={lang} posts={posts} altLangHref={altLangHref} />
+
+    <script>
+      import { initAllGlideGroups } from '@features/optical-glass/ui-motion';
+      initAllGlideGroups();
+    </script>
+  </body>
+</html>

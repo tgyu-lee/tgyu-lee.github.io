@@ -1,0 +1,16 @@
+# Dependencies & builds
+node_modules/
+dist/
+.astro/
+
+# Temporary workspace files
+temp/*
+!temp/.gitkeep
+
+# OS & editors
+.DS_Store
+.vscode/
+.idea/
+*.log
+.env
+.env.*

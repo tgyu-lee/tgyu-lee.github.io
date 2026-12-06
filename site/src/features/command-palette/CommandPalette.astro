@@ -1,0 +1,214 @@
+---
+import { getCopy, localePath, otherLang, swapLocaleInPath, type Lang } from '@features/i18n';
+import { ICONS } from '@features/icons';
+import type { PostSummary } from '@features/posts';
+
+interface Props {
+  lang: Lang;
+  posts: PostSummary[];
+  altLangHref?: string;
+}
+
+const { lang, posts, altLangHref } = Astro.props;
+const copy = getCopy(lang);
+const nextLang = otherLang(lang);
+const switchHref = altLangHref ?? swapLocaleInPath(Astro.url.pathname, nextLang);
+
+const payload = {
+  lang,
+  noResults: copy.cmdNoResults,
+  posts: posts.map((p) => ({
+    title: p.title,
+    url: p.url,
+    meta: `${p.category} · ${p.date.slice(5)}`,
+    hay: `${p.title} ${p.summary} ${p.category} ${p.tags.join(' ')} ${p.series ?? ''}`.toLowerCase(),
+  })),
+  actions: [
+    { id: 'blog', title: copy.blog, meta: 'Nav', url: localePath(lang, 'blog/'), hay: 'blog posts 블로그' },
+    { id: 'about', title: copy.about, meta: 'Nav', url: localePath(lang, 'about/'), hay: 'about me 소개' },
+    {
+      id: 'lang',
+      title: lang === 'ko' ? 'English (EN)' : '한국어 (KO)',
+      meta: 'KO / EN',
+      url: switchHref,
+      hay: 'lang english korean 한영 언어',
+    },
+    { id: 'theme', title: `${copy.darkMode} / ${copy.lightMode}`, meta: 'Theme', hay: 'dark light theme 테마 다크 라이트' },
+  ],
+};
+---
+
+<div
+  id="cmd-backdrop"
+  class="hidden fixed inset-0 z-50 flex items-start justify-center pt-16 sm:pt-24 px-3 sm:px-4"
+  style="background: rgba(0, 0, 0, 0.36); backdrop-filter: blur(4px);"
+>
+  <div
+    class="anim-palette optic-capsule w-full max-w-lg rounded-2xl overflow-hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Command palette"
+  >
+    <div class="flex items-center gap-2.5 px-4 py-3 border-b c-border">
+      <span class="c-faint inline-flex shrink-0" set:html={ICONS.search} />
+      <input
+        id="cmd-input"
+        type="text"
+        class="w-full bg-transparent text-sm c-fg placeholder:opacity-55"
+        placeholder={copy.searchPlaceholder}
+        autocomplete="off"
+      />
+      <kbd class="font-mono-ui text-[11px] px-1.5 py-0.5 rounded c-subtle c-faint shrink-0">ESC</kbd>
+    </div>
+    <div id="cmd-list" class="max-h-72 overflow-y-auto p-1.5"></div>
+    <div class="px-4 py-2 border-t c-border flex items-center justify-between font-mono-ui text-[11px] c-faint">
+      <span>↑↓ · ↵</span>
+      <span id="cmd-count" class="tnum"></span>
+    </div>
+  </div>
+</div>
+
+<script id="cmd-data" type="application/json" set:html={JSON.stringify(payload)} />
+
+<script>
+  interface CmdItem {
+    title: string;
+    meta: string;
+    url?: string;
+    id?: string;
+    hay: string;
+  }
+
+  interface CmdPayload {
+    noResults: string;
+    posts: CmdItem[];
+    actions: CmdItem[];
+  }
+
+  const dataEl = document.getElementById('cmd-data');
+  const backdrop = document.getElementById('cmd-backdrop');
+  const input = document.getElementById('cmd-input') as HTMLInputElement | null;
+  const listEl = document.getElementById('cmd-list');
+  const countEl = document.getElementById('cmd-count');
+
+  if (dataEl && backdrop && input && listEl && countEl) {
+    const payload: CmdPayload = JSON.parse(dataEl.textContent || '{}');
+    const allItems: CmdItem[] = [...(payload.posts || []), ...(payload.actions || [])];
+
+    let isOpen = false;
+    let activeIdx = 0;
+    let currentItems: CmdItem[] = allItems;
+    let lastFocused: HTMLElement | null = null;
+
+    const escapeHtml = (s: string) =>
+      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+    const renderList = () => {
+      const q = input.value.trim().toLowerCase();
+      currentItems = q ? allItems.filter((it) => it.hay.includes(q)) : allItems;
+      activeIdx = Math.min(activeIdx, Math.max(0, currentItems.length - 1));
+      countEl.textContent = String(currentItems.length);
+
+      if (currentItems.length === 0) {
+        listEl.innerHTML = `<div class="py-8 text-center text-xs c-faint">${escapeHtml(payload.noResults)}</div>`;
+        return;
+      }
+
+      listEl.innerHTML = currentItems
+        .map(
+          (item, idx) => `
+          <button
+            type="button"
+            data-cmd-idx="${idx}"
+            class="w-full text-left px-3 py-2 rounded-xl flex items-center justify-between gap-3 text-xs cursor-pointer transition-colors ${
+              idx === activeIdx ? 'c-subtle c-fg font-medium' : 'c-muted hover:c-fg'
+            }"
+          >
+            <span class="truncate min-w-0">${escapeHtml(item.title)}</span>
+            <span class="font-mono-ui text-[11px] c-faint shrink-0 tnum">${escapeHtml(item.meta)}</span>
+          </button>`,
+        )
+        .join('');
+    };
+
+    const close = () => {
+      isOpen = false;
+      backdrop.classList.add('hidden');
+      lastFocused?.focus();
+    };
+
+    const run = (item: CmdItem | undefined) => {
+      if (!item) return;
+      close();
+      if (item.id === 'theme') {
+        window.dispatchEvent(new CustomEvent('app:toggle-theme'));
+      } else if (item.url) {
+        window.location.href = item.url;
+      }
+    };
+
+    const open = () => {
+      lastFocused = document.activeElement as HTMLElement | null;
+      isOpen = true;
+      activeIdx = 0;
+      input.value = '';
+      backdrop.classList.remove('hidden');
+      renderList();
+      requestAnimationFrame(() => input.focus());
+    };
+
+    document.querySelectorAll<HTMLElement>('[data-cmd-open]').forEach((btn) => {
+      btn.addEventListener('click', open);
+    });
+
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) close();
+    });
+
+    listEl.addEventListener('mouseover', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-cmd-idx]');
+      if (!btn) return;
+      const idx = Number(btn.dataset.cmdIdx);
+      if (idx !== activeIdx) {
+        activeIdx = idx;
+        renderList();
+      }
+    });
+
+    listEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest<HTMLElement>('[data-cmd-idx]');
+      if (!btn) return;
+      run(currentItems[Number(btn.dataset.cmdIdx)]);
+    });
+
+    input.addEventListener('input', () => {
+      activeIdx = 0;
+      renderList();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (isOpen) close();
+        else open();
+        return;
+      }
+      if (!isOpen) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        close();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        activeIdx = (activeIdx + 1) % Math.max(1, currentItems.length);
+        renderList();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        activeIdx = (activeIdx - 1 + currentItems.length) % Math.max(1, currentItems.length);
+        renderList();
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        run(currentItems[activeIdx]);
+      }
+    });
+  }
+</script>

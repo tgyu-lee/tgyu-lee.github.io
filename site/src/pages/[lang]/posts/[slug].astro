@@ -1,0 +1,84 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { LANGS, otherLang, type Lang } from '@features/i18n';
+import {
+  estimateReadMin,
+  extractPostIdentity,
+  formatIsoDate,
+  getLocalizedPosts,
+  getPublishedEntries,
+  type PostSummary,
+} from '@features/posts';
+import PostReader from '@features/post-reader/PostReader.astro';
+
+export async function getStaticPaths() {
+  const paths = [];
+  for (const lang of LANGS) {
+    const entries = await getPublishedEntries(lang);
+    const altLang = otherLang(lang);
+    const altEntries = await getPublishedEntries(altLang);
+    const altSlugs = new Set(
+      altEntries
+        .map((e) => extractPostIdentity(e.id)?.slug)
+        .filter((s): s is string => Boolean(s)),
+    );
+
+    for (const entry of entries) {
+      const meta = extractPostIdentity(entry.id);
+      if (!meta) continue;
+      paths.push({
+        params: { lang, slug: meta.slug },
+        props: {
+          entry,
+          slug: meta.slug,
+          altExists: altSlugs.has(meta.slug),
+        },
+      });
+    }
+  }
+  return paths;
+}
+
+interface Props {
+  entry: CollectionEntry<'posts'>;
+  slug: string;
+  altExists: boolean;
+}
+
+const lang = Astro.params.lang as Lang;
+const { entry, slug, altExists } = Astro.props;
+const altLang = otherLang(lang);
+const altHref = altExists ? `/${altLang}/posts/${slug}/` : `/${altLang}/blog/`;
+
+const allPosts = await getLocalizedPosts(lang);
+const { Content } = await render(entry);
+
+const post: PostSummary = {
+  slug,
+  lang,
+  url: `/${lang}/posts/${slug}/`,
+  title: entry.data.title,
+  summary: entry.data.summary,
+  date: formatIsoDate(entry.data.date),
+  category: entry.data.category,
+  tags: entry.data.tags,
+  series: entry.data.series,
+  seriesOrder: entry.data.seriesOrder,
+  readMin: estimateReadMin(entry.body, lang),
+};
+---
+
+<BaseLayout
+  lang={lang}
+  title={post.title}
+  description={post.summary}
+  activeNav="post"
+  posts={allPosts}
+  altLangHref={altHref}
+  includeKatex={true}
+>
+  <PostReader lang={lang} post={post} altExists={altExists} altHref={altHref}>
+    <Content />
+  </PostReader>
+</BaseLayout>

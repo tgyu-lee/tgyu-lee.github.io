@@ -1,0 +1,490 @@
+@import "tailwindcss";
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+  /* Light Mode (Optic Glass Monochrome) */
+  --c-bg: #f5f6f8;
+  --c-solid: #ffffff;
+  --c-subtle: rgba(15, 23, 42, 0.045);
+  --c-hover: rgba(15, 23, 42, 0.048);
+  --c-border: rgba(15, 23, 42, 0.085);
+  --c-border-hi: rgba(15, 23, 42, 0.22);
+  --c-fg: #0b0e14;
+  --c-muted: #525c6c;
+  --c-faint: #8490a3;
+  --c-accent: #18181b;
+  --c-pill-bg: #ffffff;
+  --c-pill-fg: #0b0e14;
+  --c-pill-shadow:
+    0 1px 2px rgba(15, 23, 42, 0.09),
+    0 0 0 0.5px rgba(15, 23, 42, 0.09),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98);
+
+  --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.68) 100%);
+  --glass-shadow:
+    0 10px 28px -10px rgba(15, 23, 42, 0.12),
+    0 2px 6px -2px rgba(15, 23, 42, 0.05),
+    0 0 0 0.5px rgba(15, 23, 42, 0.09),
+    inset 0 1px 0.5px rgba(255, 255, 255, 1),
+    inset 0 -0.5px 0 rgba(15, 23, 42, 0.05);
+
+  --panel-fill: linear-gradient(160deg, rgba(255, 255, 255, 0.74) 0%, rgba(255, 255, 255, 0.5) 100%);
+  --panel-shadow:
+    0 12px 32px -16px rgba(15, 23, 42, 0.11),
+    0 1px 3px rgba(15, 23, 42, 0.04),
+    0 0 0 0.5px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.96),
+    inset 0 -0.5px 0 rgba(15, 23, 42, 0.04);
+
+  --tile-fill: linear-gradient(160deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.48) 100%);
+  --tile-fill-hover: linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.78) 100%);
+  --tile-shadow:
+    0 1px 4px rgba(15, 23, 42, 0.04),
+    0 0 0 0.5px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.98),
+    inset 0 -0.5px 0 rgba(15, 23, 42, 0.04);
+  --tile-shadow-hover:
+    0 6px 16px -6px rgba(15, 23, 42, 0.1),
+    0 0 0 0.5px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0.5px rgba(255, 255, 255, 1);
+
+  --horizon-wash:
+    radial-gradient(60% 34% at 22% 0%, rgba(186, 210, 240, 0.2) 0%, transparent 70%),
+    radial-gradient(50% 30% at 80% 4%, rgba(203, 213, 225, 0.18) 0%, transparent 70%);
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  /* Comfortable Reading Charcoal Standard */
+  --c-bg: #13161c;
+  --c-solid: #1b1f27;
+  --c-subtle: rgba(255, 255, 255, 0.065);
+  --c-hover: rgba(255, 255, 255, 0.065);
+  --c-border: rgba(255, 255, 255, 0.1);
+  --c-border-hi: rgba(255, 255, 255, 0.24);
+  --c-fg: #e8ecf3;
+  --c-muted: #a6b0c2;
+  --c-faint: #7b869a;
+  --c-accent: #e8ecf3;
+  --c-pill-bg: rgba(255, 255, 255, 0.14);
+  --c-pill-fg: #f3f6fb;
+  --c-pill-shadow:
+    0 2px 6px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.22);
+
+  --glass-fill: linear-gradient(180deg, rgba(34, 39, 49, 0.86) 0%, rgba(24, 28, 36, 0.76) 100%);
+  --glass-shadow:
+    0 14px 34px -10px rgba(0, 0, 0, 0.52),
+    0 0 0 0.5px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.2),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.35);
+
+  --panel-fill: linear-gradient(160deg, rgba(36, 42, 53, 0.64) 0%, rgba(25, 29, 38, 0.48) 100%);
+  --panel-shadow:
+    0 14px 34px -16px rgba(0, 0, 0, 0.48),
+    0 0 0 0.5px rgba(255, 255, 255, 0.11),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.15),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.35);
+
+  --tile-fill: linear-gradient(160deg, rgba(255, 255, 255, 0.075) 0%, rgba(255, 255, 255, 0.032) 100%);
+  --tile-fill-hover: linear-gradient(160deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.065) 100%);
+  --tile-shadow:
+    0 2px 8px -2px rgba(0, 0, 0, 0.32),
+    0 0 0 0.5px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.14),
+    inset 0 -0.5px 0 rgba(0, 0, 0, 0.3);
+  --tile-shadow-hover:
+    0 8px 20px -6px rgba(0, 0, 0, 0.45),
+    0 0 0 0.5px rgba(255, 255, 255, 0.22),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.22);
+
+  --horizon-wash:
+    radial-gradient(58% 32% at 22% 0%, rgba(148, 163, 184, 0.1) 0%, transparent 70%),
+    radial-gradient(48% 28% at 80% 4%, rgba(100, 116, 139, 0.08) 0%, transparent 70%);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family:
+    "Pretendard Variable",
+    "Pretendard",
+    -apple-system,
+    BlinkMacSystemFont,
+    "Apple SD Gothic Neo",
+    "Noto Sans KR",
+    sans-serif;
+  background-color: var(--c-bg);
+  color: var(--c-fg);
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  background-color: var(--c-bg);
+  background-image: var(--horizon-wash);
+  background-repeat: no-repeat;
+  color: var(--c-fg);
+}
+
+.font-mono-ui {
+  font-family: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+.balance {
+  text-wrap: balance;
+}
+
+.pretty {
+  text-wrap: pretty;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible),
+input:focus:not(:focus-visible) {
+  outline: none;
+}
+
+/* Tactile GPU-only interaction helper (never transition: all) */
+.tactile {
+  transition:
+    transform 150ms var(--ease-out),
+    background-color 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    color 160ms var(--ease-out),
+    opacity 160ms var(--ease-out),
+    box-shadow 180ms var(--ease-out);
+}
+
+.tactile:active {
+  transform: scale(0.975);
+}
+
+/* Gliding pill & sliding row highlight (GPU transform only) */
+.glide-pill {
+  position: absolute;
+  top: 0.1875rem;
+  bottom: 0.1875rem;
+  left: 0;
+  border-radius: 9999px;
+  background: var(--c-pill-bg);
+  box-shadow: var(--c-pill-shadow);
+  pointer-events: none;
+  will-change: transform, width;
+  transition:
+    transform 230ms var(--ease-out),
+    width 230ms var(--ease-out);
+}
+
+.row-highlight {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  border-radius: 0.625rem;
+  background: var(--c-hover);
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, height, opacity;
+  transition:
+    transform 190ms var(--ease-out),
+    height 190ms var(--ease-out),
+    opacity 140ms ease;
+}
+
+/* Optical Glass Primitives (Sparse, flat compositor budget -> 120fps) */
+.optic-capsule {
+  position: relative;
+  isolation: isolate;
+  background: var(--glass-fill);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  box-shadow: var(--glass-shadow);
+  transform: translate3d(0, 0, 0);
+}
+
+.optic-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.375rem);
+  z-index: 45;
+  isolation: isolate;
+  background: var(--glass-fill);
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+  box-shadow: var(--glass-shadow);
+  transform-origin: top right;
+  animation: popoverIn 155ms var(--ease-out) both;
+}
+
+.optic-panel {
+  position: relative;
+  isolation: isolate;
+  background: var(--panel-fill);
+  backdrop-filter: blur(16px) saturate(170%);
+  -webkit-backdrop-filter: blur(16px) saturate(170%);
+  box-shadow: var(--panel-shadow);
+  transform: translate3d(0, 0, 0);
+}
+
+.crystal-tile {
+  position: relative;
+  overflow: hidden;
+  background: var(--tile-fill);
+  box-shadow: var(--tile-shadow);
+  transition:
+    transform 155ms var(--ease-out),
+    box-shadow 175ms var(--ease-out),
+    background 175ms var(--ease-out);
+}
+
+.crystal-tile:hover {
+  background: var(--tile-fill-hover);
+  box-shadow: var(--tile-shadow-hover);
+}
+
+.crystal-tile:active {
+  transform: scale(0.985);
+}
+
+.optic-tooltip {
+  position: absolute;
+  z-index: 40;
+  pointer-events: none;
+  background: var(--glass-fill);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  box-shadow: var(--glass-shadow);
+  opacity: 0;
+  transform: translate3d(0, -0.25rem, 0) scale(0.97);
+  transition:
+    opacity 130ms var(--ease-out),
+    transform 150ms var(--ease-out);
+}
+
+.optic-tooltip[data-visible="true"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.optic-chip-selected {
+  background: var(--glass-fill);
+  backdrop-filter: blur(12px) saturate(165%);
+  -webkit-backdrop-filter: blur(12px) saturate(165%);
+  box-shadow: var(--tile-shadow-hover);
+  color: var(--c-fg);
+}
+
+.optic-control {
+  background: var(--panel-fill);
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.72),
+    0 0 0 0.5px var(--c-border);
+}
+
+:root[data-theme="dark"] .optic-control {
+  box-shadow:
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.14),
+    0 0 0 0.5px var(--c-border);
+}
+
+/* Semantic color utility classes */
+.c-bg { background-color: var(--c-bg); color: var(--c-fg); }
+.c-solid { background-color: var(--c-solid); }
+.c-subtle { background-color: var(--c-subtle); }
+.c-border { border-color: var(--c-border); }
+.c-fg { color: var(--c-fg); }
+.c-muted { color: var(--c-muted); }
+.c-faint { color: var(--c-faint); }
+
+/* Article Prose Typography (Pretendard Variable optimal readability) */
+.article-prose {
+  font-size: 1rem;
+  line-height: 1.82;
+  color: var(--c-fg);
+}
+
+.article-prose > * + * {
+  margin-top: 1.25rem;
+}
+
+.article-prose h2 {
+  margin-top: 2.5rem;
+  margin-bottom: 0.75rem;
+  font-size: 1.375rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.35;
+  scroll-margin-top: 5.5rem;
+}
+
+.article-prose h3 {
+  margin-top: 2rem;
+  margin-bottom: 0.5rem;
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.4;
+  scroll-margin-top: 5.5rem;
+}
+
+.article-prose p {
+  text-wrap: pretty;
+}
+
+.article-prose a {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--c-border-hi);
+  transition: text-decoration-color 150ms ease;
+}
+
+.article-prose a:hover {
+  text-decoration-color: var(--c-fg);
+}
+
+.article-prose ul,
+.article-prose ol {
+  padding-left: 1.35rem;
+}
+
+.article-prose ul {
+  list-style-type: disc;
+}
+
+.article-prose ol {
+  list-style-type: decimal;
+}
+
+.article-prose li + li {
+  margin-top: 0.375rem;
+}
+
+.article-prose blockquote {
+  border-left: 2px solid var(--c-border-hi);
+  padding-left: 1rem;
+  color: var(--c-muted);
+}
+
+.article-prose hr {
+  border: 0;
+  border-top: 1px solid var(--c-border);
+  margin: 2rem 0;
+}
+
+.article-prose :not(pre) > code {
+  font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  font-size: 0.875em;
+  padding: 0.15rem 0.375rem;
+  border-radius: 0.375rem;
+  background: var(--c-subtle);
+}
+
+.article-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+
+.article-prose th,
+.article-prose td {
+  border-bottom: 1px solid var(--c-border);
+  padding: 0.625rem 0.75rem;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+
+.article-prose th {
+  font-weight: 600;
+  color: var(--c-muted);
+}
+
+.article-prose img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 0.75rem;
+  border: 1px solid var(--c-border);
+}
+
+.mermaid-diagram {
+  margin: 1.75rem 0;
+  padding: 1.25rem;
+  border-radius: 0.875rem;
+  border: 1px solid var(--c-border);
+  background: var(--c-solid);
+  overflow-x: auto;
+  display: flex;
+  justify-content: center;
+}
+
+@keyframes popoverIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -0.25rem, 0) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes paletteIn {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -0.375rem, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.anim-palette {
+  animation: paletteIn 170ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .optic-capsule,
+  .optic-popover,
+  .optic-panel,
+  .optic-chip-selected,
+  .optic-tooltip {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--c-solid) !important;
+  }
+}

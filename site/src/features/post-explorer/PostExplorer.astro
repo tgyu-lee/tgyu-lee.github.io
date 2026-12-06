@@ -1,0 +1,189 @@
+---
+import { getCopy, localePath, type Lang } from '@features/i18n';
+import { ICONS } from '@features/icons';
+import type { CategoryStat, PostSummary } from '@features/posts';
+
+interface Props {
+  lang: Lang;
+  mode: 'home' | 'blog';
+  posts: PostSummary[];
+  categories?: CategoryStat[];
+}
+
+const { lang, mode, posts, categories = [] } = Astro.props;
+const copy = getCopy(lang);
+const instanceId = `explorer-${mode}`;
+
+const config = {
+  lang,
+  mode,
+  blogUrl: localePath(lang, 'blog/'),
+  posts,
+  categories,
+  copy: {
+    all: copy.all,
+    more: copy.more,
+    less: copy.less,
+    clear: copy.clear,
+    noResults: copy.noResults,
+    sortNewest: copy.sortNewest,
+    sortOldest: copy.sortOldest,
+    sortShortest: copy.sortShortest,
+    sortTitle: copy.sortTitle,
+    prevPage: copy.prevPage,
+    nextPage: copy.nextPage,
+  },
+};
+---
+
+<section id={instanceId} data-post-explorer class="space-y-4">
+  {posts.length === 0 ? (
+    <div class="optic-panel rounded-2xl py-16 text-center">
+      <p class="text-xs c-faint">
+        {mode === 'home' ? copy.emptyHomeNotice : copy.noPostsYet}
+      </p>
+    </div>
+  ) : (
+    <>
+      <div class="space-y-3">
+        <!-- Row 1: Title / Series Chip + Search / Custom Optic Glass Sort Popover / View Mode -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 px-0.5">
+          <div class="flex items-center justify-between sm:justify-start gap-2.5 min-w-0">
+            {mode === 'home' ? (
+              <div class="flex items-center justify-between w-full sm:w-auto sm:gap-3">
+                <h2 class="text-xs font-semibold tracking-tight c-muted">{copy.latest}</h2>
+                {posts.length > 5 && (
+                  <a
+                    href={localePath(lang, 'blog/')}
+                    class="tactile inline-flex items-center gap-1 font-mono-ui text-[11px] c-faint hover:c-fg"
+                  >
+                    <span>{copy.blog}</span>
+                    <span class="inline-flex" set:html={ICONS.arrowRight} />
+                  </a>
+                )}
+              </div>
+            ) : (
+              <div class="flex items-center gap-2.5 min-w-0">
+                <h1 class="text-lg font-bold tracking-[-0.02em] c-fg shrink-0">{copy.blog}</h1>
+                <button
+                  type="button"
+                  data-series-chip
+                  class="hidden tactile optic-chip-selected items-center gap-1.5 pl-2.5 pr-2 py-0.5 rounded-full text-xs cursor-pointer truncate max-w-[14rem]"
+                >
+                  <span data-series-chip-label class="truncate" />
+                  <span class="c-faint shrink-0 inline-flex" set:html={ICONS.x} />
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div class="grid grid-cols-1 sm:flex sm:items-center gap-2 w-full sm:w-auto">
+            <div class="relative w-full sm:w-44">
+              <span
+                class="c-faint absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none inline-flex"
+                set:html={ICONS.search}
+              />
+              <input
+                type="search"
+                data-explorer-search
+                placeholder={copy.searchPlaceholder}
+                autocomplete="off"
+                class="optic-control w-full h-9 sm:h-8 pl-8 pr-2.5 text-xs rounded-full c-fg placeholder:opacity-55"
+              />
+            </div>
+
+            <div class="flex items-center justify-between sm:justify-start gap-2">
+              <!-- Custom Optical Glass Sort Popover (Never raw OS <select>) -->
+              <div class="relative shrink-0" data-sort-root>
+                <button
+                  type="button"
+                  data-sort-trigger
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                  class="tactile optic-control h-9 sm:h-8 pl-3 pr-2.5 text-xs rounded-full c-fg inline-flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                >
+                  <span data-sort-label>{copy.sortNewest}</span>
+                  <span
+                    data-sort-chevron
+                    class="c-faint inline-flex transition-transform duration-150"
+                    set:html={ICONS.chevronDown}
+                  />
+                </button>
+
+                <div
+                  data-sort-menu
+                  role="listbox"
+                  aria-label="Sort order"
+                  class="hidden optic-popover left-0 right-auto sm:left-auto sm:right-0 w-36 rounded-xl p-1"
+                >
+                  {[
+                    { id: 'newest', label: copy.sortNewest },
+                    { id: 'oldest', label: copy.sortOldest },
+                    { id: 'read', label: copy.sortShortest },
+                    { id: 'title', label: copy.sortTitle },
+                  ].map((opt) => (
+                    <button
+                      type="button"
+                      role="option"
+                      data-sort-option={opt.id}
+                      aria-selected={opt.id === 'newest' ? 'true' : 'false'}
+                      class="tactile w-full px-2.5 py-2 sm:py-1.5 rounded-lg text-left text-xs flex items-center justify-between gap-2 cursor-pointer whitespace-nowrap c-muted hover:c-fg hover:c-subtle"
+                    >
+                      <span>{opt.label}</span>
+                      <span data-sort-check class="inline-flex opacity-0" set:html={ICONS.check} />
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <!-- View Mode Toggle (List / Panel) -->
+              <div
+                class="relative inline-flex items-center p-[3px] h-9 sm:h-8 rounded-full border c-border c-subtle shrink-0"
+                data-glide-group
+              >
+                <div class="glide-pill" aria-hidden="true" />
+                <button
+                  type="button"
+                  data-view-btn="list"
+                  data-active={mode === 'home' ? 'true' : 'false'}
+                  class="tactile relative z-10 w-8 h-full rounded-full inline-flex items-center justify-center cursor-pointer c-muted"
+                  aria-label="List view"
+                  set:html={ICONS.list}
+                />
+                <button
+                  type="button"
+                  data-view-btn="panel"
+                  data-active={mode === 'blog' ? 'true' : 'false'}
+                  class="tactile relative z-10 w-8 h-full rounded-full inline-flex items-center justify-center cursor-pointer c-muted"
+                  aria-label="Panel view"
+                  set:html={ICONS.panel}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 2 (Blog mode ONLY): Frameless Collapsible Category Filter — ONLY active chip gets Optic Glass -->
+        {mode === 'blog' && categories.length > 0 && (
+          <div data-cat-bar class="flex flex-wrap items-center gap-1.5 pt-0.5" />
+        )}
+      </div>
+
+      <!-- Results Mount -->
+      <div data-explorer-results />
+
+      <!-- Pagination Mount (Blog mode ONLY) -->
+      {mode === 'blog' && (
+        <nav data-explorer-pagination aria-label="Pagination" class="hidden pt-3 items-center justify-center gap-1.5 font-mono-ui text-xs" />
+      )}
+    </>
+  )}
+
+  <script type="application/json" data-explorer-config set:html={JSON.stringify(config)} />
+</section>
+
+<script>
+  import { mountPostExplorer } from './controller';
+
+  document.querySelectorAll<HTMLElement>('[data-post-explorer]').forEach(mountPostExplorer);
+</script>
