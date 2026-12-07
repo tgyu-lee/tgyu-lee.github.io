@@ -304,13 +304,13 @@ export function mountPostExplorer(root: HTMLElement): void {
       if (wrap) initRowHighlight(wrap);
     } else {
       resultsEl.innerHTML = `
-        <div data-row-wrap="flat" class="relative border-t border-b c-border">
+        <div data-row-wrap="flat" class="relative">
           <div class="row-highlight" aria-hidden="true"></div>
-          <div class="divide-y divide-[var(--c-border)]">
+          <div>
             ${visible
               .map(
                 (p) => `
-              <a href="${esc(p.url)}" data-row class="relative z-10 w-full text-left py-3.5 px-2.5 flex flex-col gap-1.5">
+              <a href="${esc(p.url)}" data-row class="relative z-10 w-full text-left py-3.5 px-3 flex flex-col gap-1.5">
                 <div class="flex items-baseline justify-between gap-3">
                   <h3 class="text-[0.9375rem] font-semibold tracking-[-0.015em] c-fg truncate">${esc(
                     p.title,

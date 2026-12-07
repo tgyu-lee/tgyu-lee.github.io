@@ -224,7 +224,31 @@ input:focus:not(:focus-visible) {
 [data-row-wrap="flat"] .row-highlight {
   left: 0;
   right: 0;
-  border-radius: 0;
+  border-radius: 0.75rem;
+}
+
+[data-row-wrap="flat"]::before,
+[data-row-wrap="flat"]::after,
+[data-row-wrap="flat"] [data-row] + [data-row]::before {
+  content: "";
+  position: absolute;
+  left: 0.75rem;
+  right: 0.75rem;
+  height: 1px;
+  background: var(--c-border);
+  pointer-events: none;
+}
+
+[data-row-wrap="flat"]::before {
+  top: 0;
+}
+
+[data-row-wrap="flat"]::after {
+  bottom: 0;
+}
+
+[data-row-wrap="flat"] [data-row] + [data-row]::before {
+  top: 0;
 }
 
 /* Optical Glass Primitives (Sparse, flat compositor budget -> 120fps) */
