@@ -87,7 +87,7 @@ I like the clean simplicity of Emil and Anthony Fu, while Rauno's animations fee
 - **Glassmorphism scope**: I explicitly requested glassmorphism since it is a style I like. Applying frosted glass (`backdrop-filter`) to every card makes the page look messy, so I restricted it to a subtle layer on the top header, home panel, and active filter chips.
 - **Removing unnecessary elements**: I stripped out category icons and colors, helper text (`8 posts · 4 topics`, `Click to filter`), and even the cursor-following sheen effect. On narrow mobile screens, I hid the topic map altogether.
 
-<div class="compare-grid">
+<div class="compare-grid compare-stack">
   <figure>
     <figcaption>Before · Too many colors, icons, and helper labels</figcaption>
     <img src="/images/cmp-trim-before.png" alt="Before trimming: excessive category colors, icons, and helper text" loading="lazy" />
@@ -117,7 +117,7 @@ Even when things looked fine at a glance, clicking around revealed plenty of rou
 
 - **Inconsistent page widths and an overlapping header**: The `Home` and `Blog` tabs had different horizontal widths, which felt jarring and made it hard to track across tab switches. Also, scrolling down to read a post caused the floating header to overlap the body text. I unified the page width and separated the header area from the content.
 
-<div class="compare-grid">
+<div class="compare-grid compare-stack">
   <figure>
     <figcaption>Before · Header overlapping body text on scroll</figcaption>
     <img src="/images/cmp-header-before.png" alt="Floating header covering scrolled body text and title" loading="lazy" />
@@ -143,7 +143,7 @@ Even when things looked fine at a glance, clicking around revealed plenty of rou
 
 - **Layout shift when opening the sort menu**: Clicking the sort button caused the menu, which should float cleanly above the post list, to push down the surrounding buttons and list items and break the layout. I fixed it so the menu opens cleanly without affecting the existing flow.
 
-<div class="compare-grid">
+<div class="compare-grid compare-stack">
   <figure>
     <figcaption>Before · List pushed down when menu opens</figcaption>
     <img src="/images/cmp-shift-before.png" alt="Clicking the sort menu pushes the toolbar and post list downward" loading="lazy" />

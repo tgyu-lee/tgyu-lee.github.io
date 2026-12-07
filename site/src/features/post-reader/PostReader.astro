@@ -4,6 +4,7 @@ import { ICONS } from '@features/icons';
 import type { PostSummary } from '@features/posts';
 import PostToc from '@features/post-toc/PostToc.astro';
 import type { TocHeading } from '@features/post-toc';
+import ImageLightbox from '@features/image-lightbox/ImageLightbox.astro';
 
 interface Props {
   lang: Lang;
@@ -137,6 +138,8 @@ const enHref = lang === 'en' ? post.url : altHref;
     <PostToc lang={lang} headings={headings} variant="desktop" />
   </div>
 </article>
+
+<ImageLightbox />
 
 <script>
   /**

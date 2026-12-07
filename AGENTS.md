@@ -31,6 +31,7 @@ tgyu-lee-tech-blog/
 │       │   ├── blog-page/           # Blog page composition
 │       │   ├── about-page/          # About page composition
 │       │   ├── post-toc/            # Auto-generated 2-depth TOC (desktop sticky rail + mobile collapsible)
+│       │   ├── image-lightbox/      # Click-to-zoom article image viewer with captions & keyboard/swipe nav
 │       │   └── post-reader/         # Pretendard prose, 한국어|English toggle, lazy Mermaid
 │       ├── layouts/
 │       │   └── BaseLayout.astro
