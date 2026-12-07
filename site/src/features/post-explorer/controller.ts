@@ -172,7 +172,7 @@ export function mountPostExplorer(root: HTMLElement): void {
   };
 
   const renderCard = (p: PostSummary): string => `
-    <a href="${esc(p.url)}" class="tactile text-left group rounded-2xl border c-border c-solid hover:border-[var(--c-border-hi)] p-4 sm:p-5 flex flex-col justify-between gap-3">
+    <a href="${esc(p.url)}" class="tactile post-card text-left rounded-2xl p-4 sm:p-5 flex flex-col justify-between gap-3">
       <div class="space-y-1.5 min-w-0">
         <div class="flex items-center gap-2 font-mono-ui text-[11px] c-faint tnum truncate">
           <span class="c-muted">${esc(p.category)}</span>
@@ -186,7 +186,7 @@ export function mountPostExplorer(root: HTMLElement): void {
           <span>·</span>
           <span class="shrink-0">${esc(p.date)}</span>
         </div>
-        <h3 class="text-[0.9375rem] font-semibold tracking-[-0.02em] leading-snug c-fg group-hover:opacity-75 transition-opacity balance">${esc(
+        <h3 class="text-[0.9375rem] font-semibold tracking-[-0.02em] leading-snug c-fg balance">${esc(
           p.title,
         )}</h3>
         <p class="text-[0.8125rem] c-muted leading-relaxed line-clamp-2 pretty">${esc(
@@ -279,7 +279,7 @@ export function mountPostExplorer(root: HTMLElement): void {
       resultsEl.innerHTML = `
         <div data-row-wrap class="optic-panel relative rounded-2xl p-1">
           <div class="row-highlight" aria-hidden="true"></div>
-          <div class="divide-y c-border">
+          <div class="divide-y divide-[var(--c-border)]">
             ${visible
               .map(
                 (p) => `
@@ -304,34 +304,36 @@ export function mountPostExplorer(root: HTMLElement): void {
       if (wrap) initRowHighlight(wrap);
     } else {
       resultsEl.innerHTML = `
-        <div data-row-wrap class="relative divide-y c-border border-t border-b c-border">
+        <div data-row-wrap class="relative border-t border-b c-border">
           <div class="row-highlight" aria-hidden="true"></div>
-          ${visible
-            .map(
-              (p) => `
-            <a href="${esc(p.url)}" data-row class="relative z-10 w-full text-left py-3.5 px-2.5 flex flex-col gap-1.5 group">
-              <div class="flex items-baseline justify-between gap-3">
-                <h3 class="text-[0.9375rem] font-semibold tracking-[-0.015em] c-fg group-hover:opacity-75 transition-opacity truncate">${esc(
-                  p.title,
-                )}</h3>
-                <span class="font-mono-ui text-[11.5px] c-faint tnum shrink-0">${esc(p.date)}</span>
-              </div>
-              <p class="text-[0.8125rem] c-muted leading-relaxed line-clamp-1">${esc(p.summary)}</p>
-              <div class="flex items-center gap-2 font-mono-ui text-[11px] c-faint truncate">
-                <span class="c-muted">${esc(p.category)}</span>
-                ${
-                  p.series
-                    ? `<span>·</span><span class="c-muted truncate">${esc(p.series)}${
-                        p.seriesOrder ? ` #${p.seriesOrder}` : ''
-                      }</span>`
-                    : ''
-                }
-                <span>·</span>
-                <span class="tnum shrink-0">${p.readMin}m</span>
-              </div>
-            </a>`,
-            )
-            .join('')}
+          <div class="divide-y divide-[var(--c-border)]">
+            ${visible
+              .map(
+                (p) => `
+              <a href="${esc(p.url)}" data-row class="relative z-10 w-full text-left py-3.5 px-2.5 flex flex-col gap-1.5">
+                <div class="flex items-baseline justify-between gap-3">
+                  <h3 class="text-[0.9375rem] font-semibold tracking-[-0.015em] c-fg truncate">${esc(
+                    p.title,
+                  )}</h3>
+                  <span class="font-mono-ui text-[11.5px] c-faint tnum shrink-0">${esc(p.date)}</span>
+                </div>
+                <p class="text-[0.8125rem] c-muted leading-relaxed line-clamp-1">${esc(p.summary)}</p>
+                <div class="flex items-center gap-2 font-mono-ui text-[11px] c-faint truncate">
+                  <span class="c-muted">${esc(p.category)}</span>
+                  ${
+                    p.series
+                      ? `<span>·</span><span class="c-muted truncate">${esc(p.series)}${
+                          p.seriesOrder ? ` #${p.seriesOrder}` : ''
+                        }</span>`
+                      : ''
+                  }
+                  <span>·</span>
+                  <span class="tnum shrink-0">${p.readMin}m</span>
+                </div>
+              </a>`,
+              )
+              .join('')}
+          </div>
         </div>
       `;
       const wrap = resultsEl.querySelector<HTMLElement>('[data-row-wrap]');
