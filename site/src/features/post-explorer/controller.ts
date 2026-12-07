@@ -304,7 +304,7 @@ export function mountPostExplorer(root: HTMLElement): void {
       if (wrap) initRowHighlight(wrap);
     } else {
       resultsEl.innerHTML = `
-        <div data-row-wrap class="relative border-t border-b c-border">
+        <div data-row-wrap="flat" class="relative border-t border-b c-border">
           <div class="row-highlight" aria-hidden="true"></div>
           <div class="divide-y divide-[var(--c-border)]">
             ${visible
