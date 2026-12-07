@@ -1,49 +1,49 @@
 ---
-title: "Why Does My Web App Look Like AI Slop?"
-summary: "How I built a technical blog frontend by stripping away AI slop with a design SKILL.md."
+title: "Why Does My AI-Built Web App Look Like AI Slop?"
+summary: "How I stripped away AI slop using a design SKILL.md to build my tech blog frontend."
 date: 2026-12-07
 category: "AI Workflow"
-tags: ["AI Slop", "Skill", "Frontend", "Astro", "SKILL.md", "Humanizer"]
+tags: ["AI Slop", "Skill", "Frontend", "SKILL.md", "Humanizer"]
 series: "Using AI Without Sounding Like AI - SKILL.md"
 seriesOrder: 1
 draft: false
 ---
-I'm not a frontend developer, so I handed my blog build over to an AI agent. People were praising Gemini 4 Neon lately, so I trusted it. But the moment I opened the one-shot result, it screamed generic AI slop.
+I'm not a frontend developer, so I handed the blog build over to an AI agent. Everyone was praising Gemini 4 Neon lately, so I trusted it. As soon as I opened the page generated from a single prompt, though, it screamed generic AI-generated UI (AI Slop).
 
-In this post, I'll walk through how I applied a frontend design skill to strip away that AI awkwardness and get to the blog UI you see today.
+In this post, I'll share how I applied a frontend design skill to strip away that awkward AI feel and arrive at the blog UI you're looking at now.
 
-## 1. Why Is AI-Generated Frontend So Obvious at a Glance?
+## 1. Why Do AI-Built Frontends Look So AI-Generated?
 
-When you write prompts with vague, overused phrases like "minimal and pretty," the model regurgitates its most average outputs, leading straight to AI slop. Here is what I actually got from a one-shot prompt:
+If you write prompts using abstract, overused phrases like "minimal and pretty", the model defaults to its most common patterns, which leads straight to AI slop. Here is what a one-shot prompt actually produced.
 
 ```text
-I want the home screen to be well-categorized and tidy, not just a plain feed.
-Instead of flashy, make it minimal yet polished enough for a real frontend developer's portfolio, and easy to explore.
-Include a default panel view along with search and sorting features in the design sample.
+I want the home page to be well-categorized and tidy, not just a plain feed.
+Rather than flashy, keep it minimal, pretty like a real frontend developer's portfolio, and easy to explore.
+Include a default panel view along with search and sort features to create a design sample.
 ```
 
-![First draft: initial screen generated with no specific guidelines](/images/ai-slop-v1.png)
+![First draft: initial screen generated without specific guidelines](/images/ai-slop-v1.png)
 
-The biggest issue I noticed immediately was that **it mechanically crammed in meaningless or redundant UI elements without thinking about user experience**.
+The biggest issue I noticed right away was that **it mechanically stuffed in meaningless or redundant design elements without thinking about user experience**.
 
-- **Redundant elements and cliché copy**: `All Posts` and `Search ⌘K` were already in the header, yet right below them it added grandiose intro copy and another `All Posts & Search ⌘K` button.
-- **Meaningless decoration and card overload**: There was too much context-free decoration, like a 4-column bordered card grid numbered `01` to `04` and unnecessary bilingual labels like `RECENT WRITING · 최근 글`.
-- **Lack of detail and interactivity**: The left category (`AI Engineering`) wrapped onto two lines because the column was too narrow, and clicking items did nothing beyond a flat color change.
+- **Redundant elements and cliché taglines**: The header already had `All Posts` and `Search ⌘K`, yet right below it sat a grandiose tagline and another `All Posts & Search ⌘K` button.
+- **Meaningless decoration and card overload**: It was packed with contextless decorations, like 4-column bordered cards numbered `01` through `04` and redundant bilingual labels like `RECENT WRITING · 최근 글`.
+- **Lack of detail and interaction**: The left-side category (`AI Engineering`) wrapped onto two lines because the column was too narrow, and clicking it felt flat, changing only the color with no real feedback.
 
-## 2. Building a SKILL Instead of Repeating Prompts
+## 2. Building a SKILL Instead of Tweaking Prompts
 
-If you keep telling the agent in chat, "drop the badges and stop using cards," it forgets those rules as the conversation grows. Looking around, I found existing frontend guidelines already built to prevent AI slop. Using these two as a base, I created a global **Frontend Design Skill** that I pull out whenever working on UI.
+Looking around, I found existing frontend guidelines curated specifically to prevent AI slop. Based on two of them, I created a global **frontend design skill** (Skill) that I pull out only when working on UI.
 
 | Reference | What It Covers | Why I Used It |
 | :--- | :--- | :--- |
-| **[pbakaus/impeccable](https://github.com/pbakaus/impeccable)** | Bans AI slop like decorative badges, card overload, and gradient text; trims unnecessary elements | Avoid that generic template feel |
-| **[Vercel Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines)** | Fixed-width numbers (`tabular-nums`), keyboard focus (`:focus-visible`), GPU-friendly properties only (`transform`/`opacity`) | Production-grade UI detail and performance |
+| **[pbakaus/impeccable](https://github.com/pbakaus/impeccable)** | Bans AI slop like decorative badges, card overload, and gradient text; trims unnecessary elements | Avoid that generic template look |
+| **[Vercel Web Interface Guidelines](https://github.com/vercel-labs/web-interface-guidelines)** | Fixed-width numerals (`tabular-nums`), keyboard focus (`:focus-visible`), and smooth GPU-only properties (`transform`/`opacity`) | Production-grade UI polish and performance |
 
 ```mermaid
 flowchart LR
-    A["Zero-shot request<br/>(Generic template UI)"] -.-> B["Frontend Design Skill<br/>(impeccable + Vercel)"]
+    A["Zero-shot request<br/>(generic template UI)"] -.-> B["Frontend design skill<br/>(impeccable + Vercel)"]
     B --> C["Share references + personal taste"]
-    C --> D["Check render · Refine details"]
+    C --> D["Check rendered output · tweak details"]
     D -- "Add missed rules" --> B
 ```
 
@@ -51,32 +51,32 @@ flowchart LR
 <summary>View the original prompt used to create the skill</summary>
 
 ```text
-Start by applying impeccable + vercel. For reference sites, I liked Emil Kowalski and antfu.me (Anthony Fu) the best, while rauno feels a bit too much.
-First create a skill based on this vibe, then use it to give me about 3 new design drafts.
-One of them must apply glassmorphism properly so it looks even sharper than Apple's, without sacrificing speed or performance.
-For the other 2, go all out freely as if a top-tier frontend engineer were taking this request.
-Let's build the skill like this first, then refine its details together.
+Start by applying impeccable + vercel. For reference sites, I liked Emil Kowalski and antfu.me (Anthony Fu) the best; rauno is a bit too much.
+Build the skill first with this vibe in mind, then apply it to give me about 3 new design drafts.
+One of them must apply glassmorphism properly so it feels sharper than something Apple built, without sacrificing speed or performance.
+For the other two, go all out and build them at the level of a top-tier frontend engineer working on a direct request.
+Let's create the skill like this first, then refine the skill rules together.
 ```
 
 </details>
 
-## 3. What Was Still Missing After Applying the SKILL
+## 3. What Still Fell Short After Applying the SKILL
 
-Once I applied the skill, the random intro copy and card spam vanished immediately. Even so, it didn't nail the design on the first try. I went through nearly 8 rounds of revisions and had to step in on three specific fronts.
+Once I applied the skill, the random taglines and unnecessary UI clutter vanished right away. Even so, it didn't nail a design I liked on the first try. I had to go back and forth across several drafts.
 
-### Sharing References and Honest Impressions
+### Sharing References and My Honest Impressions
 
-I showed the agent real designer and developer sites like [emilkowal.ski](https://emilkowal.ski), [antfu.me](https://antfu.me), and [rauno.me](https://rauno.me), giving candid feedback like "I like the feel of Emil and Anthony Fu, whereas Rauno is a bit over the top for my taste." Through multiple turns of that, I refined both the skill and the UI.
+I showed it real designer and developer sites like [emilkowal.ski](https://emilkowal.ski), [antfu.me](https://antfu.me), and [rauno.me](https://rauno.me), giving candid feedback like "I like the feel of Emil and Anthony Fu, while Rauno feels a bit over the top for me." Going back and forth like this refined both the skill and the UI.
 
-### Specifying Taste and What to Cut
+### Specifying My Taste and What to Strip Out
 
-- **Scope of glassmorphism**: I explicitly asked for glassmorphism, a style I like. Putting a translucent blur (`backdrop-filter`) on every single card gets messy, so I scoped it down to just the top header, home panel, and active filter chips.
-- **Cutting out needless clutter**: I stripped out category icons, colors, helper text (`8 posts · 4 topics`, `Click to filter`), and even the mouse-following glow effect. On narrow mobile screens, I hid the topic map altogether.
+- **Scoping glassmorphism**: I explicitly asked for glassmorphism since it's a style I like. Putting a translucent glass effect (`backdrop-filter`) on every card looks messy, so I scoped it strictly to the top header, the home panel, and active filter chips.
+- **Cutting out what isn't needed**: I removed category-specific icons and colors, helper labels (`8 posts · 4 topics`, `Click to filter`), and even the cursor-following spotlight effect. On narrow mobile screens, I hid the topic map altogether.
 
 <div class="compare-grid">
   <figure>
-    <figcaption>Before · Too many colors, icons, and labels</figcaption>
-    <img src="/images/cmp-trim-before.png" alt="Before trimming: excessive category colors, icons, and helper text" loading="lazy" />
+    <figcaption>Before · Excessive colors, icons, and helper text</figcaption>
+    <img src="/images/cmp-trim-before.png" alt="Before trimming: category colors, icons, and helper text cluttering the view" loading="lazy" />
   </figure>
   <figure>
     <figcaption>After · Unnecessary decoration removed</figcaption>
@@ -84,16 +84,16 @@ I showed the agent real designer and developer sites like [emilkowal.ski](https:
   </figure>
 </div>
 
-### Easy-to-Miss Alignment and Component Details
+### Polishing Easy-to-Miss Details
 
-Even when things looked fine at a glance, clicking around revealed quite a few rough edges.
+Even when things looked fine at a glance, quite a few details broke down as soon as I clicked around.
 
-- **Clunky native select on the sort button**: The whole screen had a clean glass aesthetic, yet the `Latest` sort button used a native browser dropdown. Clicking it completely broke the visual cohesion, so I replaced it with a custom menu matching the design.
+- **Clunky native dropdown on the sort button**: After styling the entire screen with a clean glass texture, only the `Latest` sort button used the browser's native dropdown, which jarred with the UI when opened. I replaced it with a custom menu matching the rest of the design.
 
 <div class="compare-grid">
   <figure>
-    <figcaption>Before · Native browser select box</figcaption>
-    <img src="/images/cmp-sort-before.png" alt="Sort button using the native browser dropdown" loading="lazy" />
+    <figcaption>Before · Native browser select dropdown</figcaption>
+    <img src="/images/cmp-sort-before.png" alt="Sort button rendering a native browser select menu" loading="lazy" />
   </figure>
   <figure>
     <figcaption>After · Custom glass menu matching the design</figcaption>
@@ -101,55 +101,55 @@ Even when things looked fine at a glance, clicking around revealed quite a few r
   </figure>
 </div>
 
-- **Inconsistent widths and a header overlapping content**: `Home` and `Blog` had different widths, causing the layout to jump when switching tabs. Worse, when scrolling down to read a post, the floating header covered the body text directly underneath. I unified the width and separated the header into its own area above the content.
+- **Inconsistent page widths and a header overlapping the body**: `Home` and `Blog` had different widths, causing the layout to jump whenever I switched tabs. When scrolling down to read a post, the floating header also covered the text right underneath it. I unified the width across views and separated the header bar from the content area.
 
 <div class="compare-grid">
   <figure>
     <figcaption>Before · Header overlapping body text on scroll</figcaption>
-    <img src="/images/cmp-header-before.png" alt="Floating header covering scrolled body text and title" loading="lazy" />
+    <img src="/images/cmp-header-before.png" alt="Floating top bar covering scrolled post body and headings" loading="lazy" />
   </figure>
   <figure>
     <figcaption>After · Fixed header separated from body content</figcaption>
-    <img src="/images/cmp-header-after.png" alt="Fixed header separated into a full-width opaque bar" loading="lazy" />
+    <img src="/images/cmp-header-after.png" alt="Fixed top bar separated into a full-width opaque strip" loading="lazy" />
   </figure>
 </div>
 
-- **No way to read truncated titles**: When a topic map tile was narrow and the title got cut off, there was no way to see the full text. I updated it so a tooltip pops up below only on truncated tiles.
+- **No way to read truncated titles**: When a topic map tile was narrow and its title got cut off, there was no way to see the full text. I updated it so a tooltip appears underneath only on tiles with truncated text.
 
 <div class="compare-grid">
   <figure>
-    <figcaption>Before · Truncated title (Fr...) unreadable</figcaption>
-    <img src="/images/cmp-tooltip-before.png" alt="Narrow tile with title truncated as Fr..." loading="lazy" />
+    <figcaption>Before · No way to read truncated titles (Fr...)</figcaption>
+    <img src="/images/cmp-tooltip-before.png" alt="Narrow tile showing a truncated title as Fr..." loading="lazy" />
   </figure>
   <figure>
-    <figcaption>After · Tooltip shown below only on truncated tiles</figcaption>
+    <figcaption>After · Tooltip shown below only for truncated tiles</figcaption>
     <img src="/images/cmp-tooltip-after.png" alt="Hovering a truncated tile displays the full title and tags below" loading="lazy" />
   </figure>
 </div>
 
-- **Layout shift when opening the sort menu**: Clicking the sort dropdown pushed the surrounding buttons and the entire post list downward instead of floating over them. I fixed it so the menu overlays cleanly without disturbing the existing layout.
+- **Layout shift when opening the sort menu**: Clicking the sort button caused the menu to push surrounding buttons and the entire post list downward instead of floating cleanly over the list. I fixed it so the menu overlays the existing layout without shifting anything.
 
 <div class="compare-grid">
   <figure>
-    <figcaption>Before · List shifts down when menu opens</figcaption>
-    <img src="/images/cmp-shift-before.png" alt="Clicking the sort menu pushes the toolbar and post list downward" loading="lazy" />
+    <figcaption>Before · Post list pushed down when menu opens</figcaption>
+    <img src="/images/cmp-shift-before.png" alt="Toolbar and post list pushed downward after clicking the sort menu" loading="lazy" />
   </figure>
   <figure>
     <figcaption>After · Overlays cleanly without shifting layout</figcaption>
-    <img src="/images/cmp-shift-after.png" alt="Sort menu opens cleanly over the list without pushing surrounding elements" loading="lazy" />
+    <img src="/images/cmp-shift-after.png" alt="Sort menu opening cleanly over the post list without shifting surrounding elements" loading="lazy" />
   </figure>
 </div>
 
 ## 4. Limitations
 
-### Flaws Creep Into **Fine Details**
+### Flaws still show up in the **fine details**
 
-Even with a skill in place, issues like a clunky native dropdown sneaking in or a menu shifting surrounding elements are hard to catch until you actually click through the UI. Text rules alone have limits. Pairing them with a **test harness** that automatically checks rendering, clicks, and scaling in a real browser would cut down on having to point out every single flaw manually.
+Even with the skill in place, issues like a clunky native dropdown slipping in or a menu pushing surrounding elements around are hard to spot until you actually click through the UI. Text rules (skills) alone only go so far. Pairing them with a **test harness** that automatically checks rendering, clicks, and zoom levels in a real browser would save a lot of manual pointing out.
 
-### Ultimately, **Human Taste** Still Has to Step In
+### In the end, **human judgment** is still required
 
-If you just say "something feels off," AI will never fix it. Explaining why something looks awkward ("the header design is too heavy" or "strip out the unnecessary elements") is still very much a human job.
+If you just say "something feels off", the AI will never fix it. Articulating why something feels awkward, like "the header design is too loud" or "strip out the unnecessary elements", is still on the human.
 
 ---
 
-The blog UI you're looking at right now is the first result of iterating through those drafts. In the next post, I'll cover **how I built a writing humanizer skill** so AI-assisted posts on this blog read naturally too.
+The blog UI you're looking at right now is the first result from tearing down and rebuilding drafts like this. In the next post, I'll cover **how I built a writing humanizer skill** so AI-assisted posts on this blog actually read naturally.
