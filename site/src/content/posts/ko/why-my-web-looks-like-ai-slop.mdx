@@ -79,7 +79,7 @@ impeccable + vercel부터 적용하고, 레퍼런스 사이트는 Emil Kowalski�
 아래처럼 솔직한 인상을 주면서 스킬과 UI를 여러 턴 다듬었습니다.
 
 ```text
-Emil과 Anthony Fu의 간결한 느낌이 좋고 Rauno의 애니메이션이 내 기준에선 좀 과하다
+Emil과 Anthony Fu의 간결한 느낌이 좋고 Rauno의 애니메이션이 내 기준에선 좀 과해.
 ```
 
 ### 내 취향과 덜어낼 요소 구체적으로 말해주기
@@ -87,7 +87,7 @@ Emil과 Anthony Fu의 간결한 느낌이 좋고 Rauno의 애니메이션이 내
 - **글래스모피즘 범위**: 글래스모피즘이라는 제가 선호하는 디자인 스타일을 직접 명령했습니다. 유리처럼 비치는 효과(`backdrop-filter`)를 모든 카드에 넣으면 지저분합니다. 상단 헤더, 홈 패널, 선택된 필터 칩에만 얇게 쓰도록 범위를 정했습니다.
 - **굳이 필요 없는 요소 빼기**: 카테고리별 아이콘과 색깔, 안내 문구(`8편 · 4개 분야`, `클릭 시 필터`), 마우스 따라다니는 광택 효과까지 다 뺐습니다. 화면이 좁은 모바일에서는 주제 맵 자체를 안 보이게 했습니다.
 
-<div class="compare-grid compare-stack">
+<div class="compare-grid">
   <figure>
     <figcaption>Before · 색깔·아이콘·안내 문구 과다</figcaption>
     <img src="/images/cmp-trim-before.png" alt="덜어내기 전 — 카테고리별 색깔, 아이콘, 안내 문구가 과하게 남아 있던 상태" loading="lazy" />
@@ -117,7 +117,7 @@ Emil과 Anthony Fu의 간결한 느낌이 좋고 Rauno의 애니메이션이 내
 
 - **화면마다 다른 폭과 본문을 가리는 상단 바**: `홈`과 `블로그`의 좌우 폭이 달라서 탭을 옮길 때마다 주의가 분산되고 눈으로 따라가기 어려운 문제가 있었고, 글을 읽으려고 스크롤을 내리면 떠 있던 상단 바가 본문을 그대로 가렸습니다. 페이지 폭을 통일하고 상단 바 영역도 본문과 분리했습니다.
 
-<div class="compare-grid compare-stack">
+<div class="compare-grid">
   <figure>
     <figcaption>Before · 스크롤 시 본문을 가리는 상단 바</figcaption>
     <img src="/images/cmp-header-before.png" alt="떠 있는 상단 바가 스크롤된 본문과 제목을 가리는 상태" loading="lazy" />
@@ -143,7 +143,7 @@ Emil과 Anthony Fu의 간결한 느낌이 좋고 Rauno의 애니메이션이 내
 
 - **정렬 메뉴 클릭 시 레이아웃 밀림**: 글 정렬 기능을 눌렀더니, 글 목록 위로 자연스럽게 떠야 할 메뉴가 주변 버튼과 아래 목록을 밀어내며 화면이 깨졌습니다. 메뉴가 기존 배치에 영향을 주지 않고 열리도록 고쳤습니다.
 
-<div class="compare-grid compare-stack">
+<div class="compare-grid">
   <figure>
     <figcaption>Before · 메뉴 열릴 때 아래 목록이 밀려 내려감</figcaption>
     <img src="/images/cmp-shift-before.png" alt="정렬 메뉴를 클릭하자 툴바와 아래 글 목록이 아래로 밀려난 상태" loading="lazy" />
