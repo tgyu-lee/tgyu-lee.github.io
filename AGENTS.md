@@ -30,6 +30,7 @@ tgyu-lee-tech-blog/
 │       │   ├── home-page/           # Home page composition
 │       │   ├── blog-page/           # Blog page composition
 │       │   ├── about-page/          # About page composition
+│       │   ├── post-toc/            # Auto-generated 2-depth TOC (desktop sticky rail + mobile collapsible)
 │       │   └── post-reader/         # Pretendard prose, 한국어|English toggle, lazy Mermaid
 │       ├── layouts/
 │       │   └── BaseLayout.astro

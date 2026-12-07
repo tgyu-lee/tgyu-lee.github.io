@@ -1,0 +1,134 @@
+---
+import { getCopy, type Lang } from '@features/i18n';
+import type { TocHeading } from './index';
+
+interface Props {
+  lang: Lang;
+  headings: TocHeading[];
+  variant: 'desktop' | 'mobile';
+}
+
+const { lang, headings, variant } = Astro.props;
+const copy = getCopy(lang);
+const show = headings.length >= 2;
+---
+
+{show && variant === 'mobile' && (
+  <details class="xl:hidden toc-mobile rounded-xl border c-border c-subtle px-3.5 py-2.5" open>
+    <summary class="cursor-pointer select-none list-none inline-flex items-center gap-2 text-xs font-medium c-muted hover:c-fg">
+      <span class="toc-chevron text-[10px] inline-block transition-transform duration-150" aria-hidden="true">▸</span>
+      <span>{copy.toc}</span>
+    </summary>
+    <nav aria-label={copy.toc} class="mt-2.5 pt-2.5 border-t c-border">
+      <ul class="space-y-0.5">
+        {headings.map((h) => (
+          <li>
+            <a
+              href={`#${h.slug}`}
+              class:list={[
+                'toc-item block py-1 leading-snug truncate transition-colors duration-150',
+                h.depth === 2 ? 'text-[13px]' : 'pl-3.5 text-[12.5px]',
+              ]}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </details>
+)}
+
+{show && variant === 'desktop' && (
+  <aside
+    class="hidden xl:block absolute top-0 left-[calc(100%+2.5rem)] bottom-0 w-56 pointer-events-none"
+    aria-label={copy.toc}
+  >
+    <nav
+      data-toc-desktop
+      class="sticky top-24 max-h-[calc(100dvh-7.5rem)] overflow-y-auto pointer-events-auto pr-2"
+    >
+      <p class="font-mono-ui text-[11px] font-medium c-faint tracking-[0.02em] mb-2.5 pl-3">
+        {copy.toc}
+      </p>
+      <ul class="border-l c-border space-y-0.5">
+        {headings.map((h) => (
+          <li>
+            <a
+              href={`#${h.slug}`}
+              data-toc-link={h.slug}
+              data-active="false"
+              class:list={[
+                'toc-link block py-1 border-l-2 border-transparent -ml-px leading-snug transition-colors duration-150',
+                h.depth === 2 ? 'pl-3 text-[12.5px]' : 'pl-6 text-[12px]',
+              ]}
+            >
+              {h.text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </aside>
+)}
+
+{show && variant === 'desktop' && (
+  <script>
+    function initPostToc(): void {
+      const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc-link]'));
+      if (links.length === 0) return;
+
+      const linkMap = new Map<string, HTMLAnchorElement>();
+      const targets: HTMLElement[] = [];
+
+      for (const link of links) {
+        const slug = link.dataset.tocLink;
+        if (!slug) continue;
+        const heading = document.getElementById(slug);
+        if (heading) {
+          linkMap.set(slug, link);
+          targets.push(heading);
+        }
+      }
+      if (targets.length === 0) return;
+
+      let activeSlug = targets[0].id;
+      const setActive = (slug: string) => {
+        activeSlug = slug;
+        for (const [id, el] of linkMap) {
+          el.dataset.active = id === slug ? 'true' : 'false';
+        }
+      };
+      setActive(activeSlug);
+
+      const updateOnScroll = () => {
+        const offset = 112;
+        let current = targets[0].id;
+        for (const el of targets) {
+          if (el.getBoundingClientRect().top <= offset) {
+            current = el.id;
+          } else {
+            break;
+          }
+        }
+        if (current !== activeSlug) setActive(current);
+      };
+
+      let ticking = false;
+      const onScroll = () => {
+        if (ticking) return;
+        ticking = true;
+        requestAnimationFrame(() => {
+          updateOnScroll();
+          ticking = false;
+        });
+      };
+
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll, { passive: true });
+      updateOnScroll();
+    }
+
+    initPostToc();
+  </script>
+)}

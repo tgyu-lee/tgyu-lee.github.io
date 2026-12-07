@@ -2,15 +2,18 @@
 import { getCopy, localePath, type Lang } from '@features/i18n';
 import { ICONS } from '@features/icons';
 import type { PostSummary } from '@features/posts';
+import PostToc from '@features/post-toc/PostToc.astro';
+import type { TocHeading } from '@features/post-toc';
 
 interface Props {
   lang: Lang;
   post: PostSummary;
   altExists: boolean;
   altHref: string;
+  headings?: TocHeading[];
 }
 
-const { lang, post, altExists, altHref } = Astro.props;
+const { lang, post, altExists, altHref, headings = [] } = Astro.props;
 const copy = getCopy(lang);
 const koHref = lang === 'ko' ? post.url : altHref;
 const enHref = lang === 'en' ? post.url : altHref;
@@ -125,8 +128,13 @@ const enHref = lang === 'en' ? post.url : altHref;
     )}
   </header>
 
-  <div class="article-prose" data-article-body>
-    <slot />
+  <PostToc lang={lang} headings={headings} variant="mobile" />
+
+  <div class="relative">
+    <div class="article-prose" data-article-body>
+      <slot />
+    </div>
+    <PostToc lang={lang} headings={headings} variant="desktop" />
   </div>
 </article>
 

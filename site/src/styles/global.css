@@ -127,7 +127,8 @@ html {
   background-color: var(--c-bg);
   color: var(--c-fg);
   word-break: keep-all;
-  scroll-padding-top: 4.25rem;
+  scroll-padding-top: 4.75rem;
+  scroll-behavior: smooth;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -332,6 +333,8 @@ input:focus:not(:focus-visible) {
 
 /* Article Prose Typography (Pretendard Variable optimal readability) */
 .article-prose {
+  min-width: 0;
+  max-width: 100%;
   font-size: 1rem;
   line-height: 1.82;
   color: var(--c-fg);
@@ -442,10 +445,18 @@ input:focus:not(:focus-visible) {
 }
 
 .article-prose details {
+  min-width: 0;
+  max-width: 100%;
+  overflow-x: hidden;
   border: 1px solid var(--c-border);
   border-radius: 0.75rem;
   background: var(--c-subtle);
   padding: 0.75rem 1rem;
+}
+
+.article-prose .expressive-code {
+  max-width: 100%;
+  min-width: 0;
 }
 
 .article-prose details summary {
@@ -523,7 +534,45 @@ input:focus:not(:focus-visible) {
   border-radius: 0;
 }
 
+/* Post Table of Contents (max 2 depths: H2 / H3) */
+.toc-mobile summary::-webkit-details-marker {
+  display: none;
+}
+
+.toc-mobile[open] .toc-chevron {
+  transform: rotate(90deg);
+}
+
+.toc-item {
+  color: var(--c-muted);
+}
+
+.toc-item:hover {
+  color: var(--c-fg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--c-border-hi);
+}
+
+.toc-link {
+  color: var(--c-faint);
+}
+
+.toc-link:hover {
+  color: var(--c-fg);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: var(--c-border-hi);
+}
+
+.toc-link[data-active="true"] {
+  color: var(--c-fg);
+  font-weight: 500;
+  border-left-color: var(--c-fg);
+}
+
 .mermaid-diagram {
+  max-width: 100%;
   margin: 1.75rem 0;
   padding: 1.25rem;
   border-radius: 0.875rem;
@@ -532,6 +581,11 @@ input:focus:not(:focus-visible) {
   overflow-x: auto;
   display: flex;
   justify-content: center;
+}
+
+.mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
 }
 
 @keyframes popoverIn {
@@ -561,6 +615,10 @@ input:focus:not(:focus-visible) {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   *,
   *::before,
   *::after {
