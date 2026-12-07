@@ -2,7 +2,7 @@ import { ICONS } from '@features/icons';
 import { initRowHighlight, syncGlideGroup } from '@features/optical-glass/ui-motion';
 import type { CategoryStat, PostSummary } from '@features/posts';
 
-type SortKey = 'newest' | 'oldest' | 'read' | 'title';
+type SortKey = 'newest' | 'oldest' | 'title';
 type ViewMode = 'list' | 'panel';
 
 interface ExplorerConfig {
@@ -19,7 +19,6 @@ interface ExplorerConfig {
     noResults: string;
     sortNewest: string;
     sortOldest: string;
-    sortShortest: string;
     sortTitle: string;
     prevPage: string;
     nextPage: string;
@@ -79,7 +78,6 @@ export function mountPostExplorer(root: HTMLElement): void {
   const sortLabels: Record<SortKey, string> = {
     newest: config.copy.sortNewest,
     oldest: config.copy.sortOldest,
-    read: config.copy.sortShortest,
     title: config.copy.sortTitle,
   };
 
@@ -227,7 +225,6 @@ export function mountPostExplorer(root: HTMLElement): void {
       }
       if (state.sort === 'newest') return b.date.localeCompare(a.date);
       if (state.sort === 'oldest') return a.date.localeCompare(b.date);
-      if (state.sort === 'read') return a.readMin - b.readMin;
       return a.title.localeCompare(b.title);
     });
   };
