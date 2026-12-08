@@ -22,6 +22,7 @@
       --faint: #8490a3;
       --accent-bg: #111318;
       --accent-fg: #ffffff;
+      --danger: #c2410c;
       --glass: linear-gradient(180deg, rgba(255,255,255,0.86), rgba(255,255,255,0.68));
     }
     :root[data-theme="dark"] {
@@ -35,9 +36,11 @@
       --faint: #7b869a;
       --accent-bg: #e8ecf3;
       --accent-fg: #13161c;
+      --danger: #f0855a;
       --glass: linear-gradient(180deg, rgba(34,39,49,0.88), rgba(24,28,36,0.78));
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       height: 100dvh;
@@ -57,13 +60,13 @@
       cursor: pointer;
       transition: transform 140ms var(--ease), background-color 150ms var(--ease), opacity 150ms var(--ease), border-color 150ms var(--ease);
     }
-    button:active { transform: scale(0.975); }
-    button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--border-hi); outline-offset: 2px; }
+    button:active:not(:disabled) { transform: scale(0.975); }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible { outline: 2px solid var(--border-hi); outline-offset: 2px; }
     button:disabled { opacity: 0.45; cursor: not-allowed; }
     #btn-theme .icon-sun { display: none; }
     :root[data-theme="dark"] #btn-theme .icon-moon { display: none; }
     :root[data-theme="dark"] #btn-theme .icon-sun { display: block; }
-    input, textarea {
+    input, textarea, select {
       font: inherit;
       color: var(--fg);
       background: var(--surface);
@@ -71,7 +74,8 @@
       border-radius: 10px;
       outline: none;
     }
-    input:focus, textarea:focus { border-color: var(--border-hi); }
+    input:focus, textarea:focus, select:focus { border-color: var(--border-hi); }
+    code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 0.92em; padding: 1px 5px; border-radius: 5px; background: var(--subtle); border: 1px solid var(--border); }
 
     /* Top Bar */
     .topbar {
@@ -86,7 +90,7 @@
       gap: 12px;
       flex-shrink: 0;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 600; min-width: 0; }
     .badge {
       font-size: 10px;
       padding: 2px 7px;
@@ -94,7 +98,9 @@
       border: 1px solid var(--border);
       background: var(--subtle);
       color: var(--muted);
+      white-space: nowrap;
     }
+    .badge.warn { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
     .model-tag {
       font-size: 10.5px;
       padding: 2px 7px;
@@ -116,49 +122,44 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
+      white-space: nowrap;
     }
     .btn:hover:not(:disabled) { border-color: var(--border-hi); }
-    .btn-primary {
-      background: var(--accent-bg);
-      color: var(--accent-fg);
-      border-color: transparent;
-    }
+    .btn-sm { height: 26px; padding: 0 9px; font-size: 11px; }
+    .btn-primary { background: var(--accent-bg); color: var(--accent-fg); border-color: transparent; }
     .btn-primary:hover:not(:disabled) { opacity: 0.88; }
+    .btn-danger { color: var(--danger); }
+    .btn-danger-solid { background: var(--danger); color: #fff; border-color: transparent; }
+    .btn-danger-solid:hover:not(:disabled) { opacity: 0.9; }
 
     /* Main 3-Pane Studio */
     .workspace {
       flex: 1;
       min-height: 0;
       display: grid;
-      grid-template-columns: 230px minmax(380px, 1fr) minmax(360px, 1fr);
+      grid-template-columns: 300px minmax(380px, 1fr) minmax(360px, 1fr);
     }
-    @media (max-width: 1100px) {
-      .workspace { grid-template-columns: 210px 1fr; }
-      .preview-pane { display: none; }
-    }
-    .sidebar {
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
-    .sidebar-head {
-      padding: 12px;
-      border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .post-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
+
+    /* Explorer */
+    .sidebar { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+    .explorer-head { padding: 12px 12px 10px; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+    .explorer-title { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--muted); }
+    .search { position: relative; }
+    .search input { width: 100%; height: 32px; padding: 0 30px 0 30px; font-size: 12.5px; }
+    .search svg { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--faint); pointer-events: none; }
+    .search kbd { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font: 10px "JetBrains Mono", monospace; color: var(--faint); border: 1px solid var(--border); border-radius: 4px; padding: 0 4px; }
+    .seg { display: flex; padding: 2px; border-radius: 999px; border: 1px solid var(--border); background: var(--subtle); }
+    .seg button { flex: 1; height: 24px; border-radius: 999px; font-size: 11px; color: var(--muted); display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .seg button[aria-pressed="true"] { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+    .seg .n { font-size: 10px; color: var(--faint); }
+    .chips { display: flex; flex-wrap: wrap; gap: 4px; }
+    .chip { height: 24px; padding: 0 9px; border-radius: 999px; border: 1px solid var(--border); font-size: 11px; color: var(--muted); display: inline-flex; align-items: center; gap: 5px; }
+    .chip:hover { border-color: var(--border-hi); }
+    .chip[aria-pressed="true"] { background: var(--accent-bg); color: var(--accent-fg); border-color: transparent; }
+    .chip .n { font-size: 10px; opacity: 0.7; }
+    .explorer-tools { display: flex; align-items: center; justify-content: space-between; gap: 6px; font-size: 11px; color: var(--faint); }
+    .explorer-tools select { height: 26px; padding: 0 6px; font-size: 11px; border-radius: 8px; }
+    .post-list { flex: 1; overflow-y: auto; padding: 8px; display: flex; flex-direction: column; gap: 2px; }
     .post-item {
       width: 100%;
       text-align: left;
@@ -170,17 +171,16 @@
       gap: 3px;
     }
     .post-item:hover { background: var(--subtle); }
-    .post-item.active { background: var(--surface); border-color: var(--border); }
+    .post-item[aria-current="true"] { background: var(--surface); border-color: var(--border); }
     .post-item-title { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .post-item-slug { font-size: 10.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .post-item-meta { font-size: 10.5px; color: var(--faint); display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .post-item-meta > span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .post-item-badges { display: inline-flex; gap: 4px; flex-shrink: 0; }
+    .list-empty { padding: 28px 12px; text-align: center; color: var(--faint); font-size: 12px; display: flex; flex-direction: column; align-items: center; gap: 10px; }
 
     /* Editor Pane */
-    .editor-pane {
-      border-right: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-    }
+    .editor-pane { border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
     .editor-bar {
       padding: 10px 16px;
       border-bottom: 1px solid var(--border);
@@ -189,43 +189,17 @@
       justify-content: space-between;
       gap: 8px;
     }
-    .lang-tabs {
-      display: inline-flex;
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--subtle);
-      gap: 2px;
-    }
-    .lang-tab {
-      padding: 4px 12px;
-      border-radius: 999px;
-      font-size: 12px;
-      color: var(--muted);
-    }
-    .lang-tab.active {
-      background: var(--surface);
-      color: var(--fg);
-      font-weight: 600;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.12);
-    }
-    .editor-scroll {
-      flex: 1;
-      overflow-y: auto;
-      padding: 14px 16px 20px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .meta-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
+    .editor-bar-right { display: flex; align-items: center; gap: 6px; }
+    .lang-tabs { display: inline-flex; padding: 3px; border-radius: 999px; border: 1px solid var(--border); background: var(--subtle); gap: 2px; }
+    .lang-tab { padding: 4px 12px; border-radius: 999px; font-size: 12px; color: var(--muted); }
+    .lang-tab[aria-pressed="true"] { background: var(--surface); color: var(--fg); font-weight: 600; box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+    .editor-scroll { flex: 1; overflow-y: auto; padding: 14px 16px 20px; display: flex; flex-direction: column; gap: 10px; }
+    .meta-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .field { display: flex; flex-direction: column; gap: 4px; }
     .field.full { grid-column: 1 / -1; }
     .field label { font-size: 11px; color: var(--faint); }
     .field input { height: 34px; padding: 0 10px; font-size: 12.5px; }
+    .field .hint { font-size: 11px; color: var(--danger); min-height: 0; }
     .body-area {
       flex: 1;
       min-height: 320px;
@@ -266,18 +240,12 @@
     .tb-btn:hover { background: var(--surface); color: var(--fg); }
     .tb-sep { width: 1px; height: 14px; background: var(--border); margin: 0 4px; }
     .md-stats { font-size: 11px; color: var(--faint); padding-right: 4px; }
-    .dirty-dot { display: none; font-size: 11px; color: var(--muted); margin-right: 6px; }
-    .dirty-dot.show { display: inline; }
+    .dirty-dot { font-size: 11px; color: var(--muted); }
     .body-wrap { display: flex; flex-direction: column; flex: 1; min-height: 360px; }
     .body-wrap.drag-over .body-area { border-color: var(--border-hi); background: var(--subtle); }
 
     /* Preview Pane */
-    .preview-pane {
-      display: flex;
-      flex-direction: column;
-      min-height: 0;
-      background: var(--bg);
-    }
+    .preview-pane { display: flex; flex-direction: column; min-height: 0; background: var(--bg); }
     .preview-bar {
       padding: 10px 14px;
       border-bottom: 1px solid var(--border);
@@ -290,55 +258,61 @@
     }
     .preview-frame { flex: 1; width: 100%; border: 0; background: var(--bg); }
 
-    /* Modal & Toast */
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 60;
-      padding: 16px;
-    }
-    .modal-bg.open { display: flex; }
-    .modal {
-      width: 100%;
-      max-width: 400px;
+    /* Dialogs & Toast */
+    dialog {
+      width: min(440px, calc(100vw - 32px));
       border-radius: 16px;
       padding: 18px;
       background: var(--surface);
+      color: var(--fg);
       border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
     }
+    dialog.wide { width: min(620px, calc(100vw - 32px)); }
+    dialog::backdrop { background: rgba(0,0,0,0.45); backdrop-filter: blur(4px); }
+    .dialog-body { display: flex; flex-direction: column; gap: 12px; }
+    .dialog-title { font-size: 14px; font-weight: 600; margin: 0; }
+    .dialog-text { margin: 0; font-size: 12.5px; color: var(--muted); line-height: 1.6; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 4px; }
+    .callout { font-size: 12px; line-height: 1.6; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--subtle); color: var(--muted); }
+    .callout.warn { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 35%, transparent); }
+    .check { display: flex; align-items: flex-start; gap: 8px; font-size: 12.5px; line-height: 1.5; cursor: pointer; }
+    .check input { margin-top: 3px; accent-color: var(--danger); }
+    .confirm-input { height: 36px; padding: 0 10px; font-size: 13px; width: 100%; }
+    .pull-list { max-height: 46vh; overflow-y: auto; display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--border); border-radius: 12px; padding: 6px; }
+    .pull-row { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: start; padding: 8px; border-radius: 8px; cursor: pointer; }
+    .pull-row:hover { background: var(--subtle); }
+    .pull-row input { margin-top: 3px; }
+    .pull-row .t { font-size: 12.5px; font-weight: 500; }
+    .pull-row .s { font-size: 10.5px; color: var(--faint); }
+    .pull-row .note { font-size: 11px; color: var(--danger); margin-top: 2px; }
+    .pull-summary { font-size: 11.5px; color: var(--faint); }
     .toast {
       position: fixed;
       bottom: 18px;
       right: 18px;
       z-index: 70;
+      max-width: min(520px, calc(100vw - 36px));
       padding: 10px 14px;
       border-radius: 12px;
       border: 1px solid var(--border);
       background: var(--glass);
       backdrop-filter: blur(18px);
       font-size: 12px;
+      line-height: 1.5;
+      white-space: pre-wrap;
       opacity: 0;
       transform: translateY(6px);
       pointer-events: none;
       transition: opacity 180ms var(--ease), transform 180ms var(--ease);
     }
     .toast.show { opacity: 1; transform: translateY(0); }
-    .empty-state {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: var(--faint);
-      font-size: 12.5px;
+    .toast.error { color: var(--danger); border-color: color-mix(in srgb, var(--danger) 40%, transparent); }
+    /* Last so it wins over the pane rules above */
+    @media (max-width: 1100px) {
+      .workspace { grid-template-columns: 270px 1fr; }
+      .preview-pane { display: none; }
     }
+    .empty-state { flex: 1; display: flex; align-items: center; justify-content: center; color: var(--faint); font-size: 12.5px; text-align: center; padding: 24px; }
   </style>
 </head>
 <body>
@@ -346,16 +320,17 @@
     <div class="brand">
       <span>tgyu-lee</span>
       <span class="badge mono">LOCAL STUDIO</span>
-      <span id="status-slug" class="mono" style="font-size:11.5px; color:var(--faint);"></span>
+      <span id="status-slug" class="mono" style="font-size:11.5px; color:var(--faint); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
     </div>
     <div class="actions">
+      <button id="btn-pull" class="btn" title="origin/main 에서 글 가져오기">원격에서 가져오기</button>
       <button id="btn-save" class="btn" disabled>저장 <span class="mono" style="opacity:.6">⌘S</span></button>
       <button id="btn-sync" class="btn" disabled>
         <span id="sync-label">다른 언어 동기화</span>
         <span id="sync-model" class="model-tag mono"></span>
       </button>
       <button id="btn-publish" class="btn btn-primary" disabled>발행</button>
-      <button id="btn-theme" class="btn" aria-label="Toggle theme" style="width:32px; padding:0; justify-content:center;">
+      <button id="btn-theme" class="btn" aria-label="테마 전환" style="width:32px; padding:0; justify-content:center;">
         <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
       </button>
@@ -363,55 +338,75 @@
   </header>
 
   <div class="workspace">
-    <aside class="sidebar">
-      <div class="sidebar-head">
-        <span>글 목록</span>
-        <button id="btn-new" class="btn" style="height:26px; padding:0 9px; font-size:11px;">+ 새 글</button>
+    <aside class="sidebar" aria-label="글 목록">
+      <div class="explorer-head">
+        <div class="explorer-title">
+          <span>글 목록 <span id="list-count" class="mono"></span></span>
+          <button id="btn-new" class="btn btn-sm">+ 새 글</button>
+        </div>
+        <label class="search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="제목 · slug · 태그 · 연재 검색" aria-label="글 검색" autocomplete="off" spellcheck="false" />
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <div id="status-seg" class="seg" role="group" aria-label="상태 필터"></div>
+        <div id="category-chips" class="chips" role="group" aria-label="주제 필터"></div>
+        <div class="explorer-tools">
+          <span id="filter-summary"></span>
+          <select id="sort" aria-label="정렬">
+            <option value="newest">최신순</option>
+            <option value="oldest">오래된순</option>
+            <option value="title">제목순</option>
+            <option value="updated">최근 수정순</option>
+          </select>
+        </div>
       </div>
       <div id="post-list" class="post-list"></div>
     </aside>
 
     <section class="editor-pane">
       <div id="editor-empty" class="empty-state">좌측에서 글을 선택하거나 새 글을 만들어 시작하세요.</div>
-      <div id="editor-wrap" style="display:none; flex:1; flex-direction:column; min-height:0;">
+      <div id="editor-wrap" hidden style="flex:1; flex-direction:column; min-height:0; display:flex;">
         <div class="editor-bar">
-          <div class="lang-tabs">
-            <button data-lang="ko" class="lang-tab active">한국어</button>
-            <button data-lang="en" class="lang-tab">English</button>
+          <div class="lang-tabs" role="group" aria-label="언어">
+            <button data-lang="ko" class="lang-tab" aria-pressed="true">한국어</button>
+            <button data-lang="en" class="lang-tab" aria-pressed="false">English</button>
           </div>
-          <div style="display:flex; align-items:center;">
-            <span id="dirty-dot" class="dirty-dot">● 미저장</span>
+          <div class="editor-bar-right">
+            <span id="dirty-dot" class="dirty-dot" hidden>● 미저장</span>
             <span id="draft-pill" class="badge mono">DRAFT</span>
+            <button id="btn-pull-one" class="btn btn-sm" hidden title="이 글의 origin/main 버전으로 바꿉니다">원격에서 불러오기</button>
+            <button id="btn-delete" class="btn btn-sm btn-danger">삭제</button>
           </div>
         </div>
         <div class="editor-scroll">
           <div class="meta-grid">
             <div class="field full">
-              <label>제목</label>
+              <label for="f-title">제목</label>
               <input id="f-title" type="text" />
             </div>
             <div class="field full">
-              <label>요약 (한 줄)</label>
+              <label for="f-summary">요약 (한 줄)</label>
               <input id="f-summary" type="text" />
             </div>
             <div class="field">
-              <label>주제 (필수 · category)</label>
-              <input id="f-category" type="text" placeholder="AI Workflow" />
+              <label for="f-category">주제 (필수 · category)</label>
+              <input id="f-category" type="text" list="dl-category" placeholder="AI Workflow" autocomplete="off" />
             </div>
             <div class="field">
-              <label>날짜 (YYYY-MM-DD)</label>
+              <label for="f-date">날짜 (YYYY-MM-DD)</label>
               <input id="f-date" type="text" class="mono" />
             </div>
             <div class="field">
-              <label>연재 (선택 · series)</label>
-              <input id="f-series" type="text" placeholder="비워두면 단편" />
+              <label for="f-series">연재 (선택 · series)</label>
+              <input id="f-series" type="text" list="dl-series" placeholder="비워두면 단편 · 기존 연재 선택" autocomplete="off" />
             </div>
             <div class="field">
-              <label>연재 순서 (선택 · seriesOrder)</label>
+              <label for="f-order">연재 순서 (선택 · seriesOrder)</label>
               <input id="f-order" type="number" min="1" placeholder="1" class="mono" />
             </div>
             <div class="field full">
-              <label>태그 (쉼표로 구분)</label>
+              <label for="f-tags">태그 (쉼표로 구분)</label>
               <input id="f-tags" type="text" placeholder="AI Slop, Skill, Astro" class="mono" />
             </div>
           </div>
@@ -429,13 +424,15 @@
                 <button type="button" class="tb-btn mono" data-md="codeblock" title="코드블록 (⌘⇧C)">{ }</button>
                 <button type="button" class="tb-btn" data-md="quote" title="인용문">”</button>
                 <button type="button" class="tb-btn" data-md="image" title="이미지 업로드 (또는 ⌘V 붙여넣기)">Img</button>
+                <button type="button" class="tb-btn" data-md="diagram" title="Draw.io 다이어그램 (.drawio.svg / .drawio) 업로드">Draw.io</button>
                 <button type="button" class="tb-btn" data-md="details" title="접기 드롭다운">접기</button>
                 <button type="button" class="tb-btn" data-md="compare" title="비포/애프터 2열 비교">비교</button>
               </div>
               <span id="md-stats" class="md-stats mono"></span>
             </div>
-            <input id="img-picker" type="file" accept="image/png,image/jpeg,image/webp,image/gif" style="display:none" />
-            <textarea id="f-body" class="body-area" placeholder="본문 마크다운 작성… (⌘B 굵게 · ⌘K 링크 · ⌘V 이미지 붙여넣기)"></textarea>
+            <input id="img-picker" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            <input id="diagram-picker" type="file" accept=".svg,.drawio,image/svg+xml" hidden />
+            <textarea id="f-body" class="body-area" aria-label="본문" placeholder="본문 마크다운 작성… (⌘B 굵게 · ⌘K 링크 · ⌘V 이미지 붙여넣기)"></textarea>
           </div>
         </div>
       </div>
@@ -445,59 +442,116 @@
       <div class="preview-bar">
         <span id="preview-url" class="mono">http://localhost:__ASTRO_PORT__/</span>
         <div style="display:flex; gap:6px;">
-          <button id="btn-reload" class="btn" style="height:26px; padding:0 9px; font-size:11px;">새로고침</button>
-          <button id="btn-open-tab" class="btn" style="height:26px; padding:0 9px; font-size:11px;">새 탭 ↗</button>
+          <button id="btn-reload" class="btn btn-sm">새로고침</button>
+          <button id="btn-open-tab" class="btn btn-sm">새 탭 ↗</button>
         </div>
       </div>
-      <iframe id="preview-frame" class="preview-frame" src="http://localhost:__ASTRO_PORT__/"></iframe>
+      <iframe id="preview-frame" class="preview-frame" title="미리보기" src="http://localhost:__ASTRO_PORT__/"></iframe>
     </section>
   </div>
 
-  <!-- New Post Modal -->
-  <div id="new-modal" class="modal-bg">
-    <div class="modal">
-      <div style="font-size:14px; font-weight:600;">새 글 만들기 (한영 쌍 생성)</div>
+  <datalist id="dl-category"></datalist>
+  <datalist id="dl-series"></datalist>
+
+  <!-- New post -->
+  <dialog id="new-dialog">
+    <form id="new-form" class="dialog-body" novalidate>
+      <h2 class="dialog-title">새 글 만들기 (한영 쌍 생성)</h2>
       <div class="field">
-        <label>슬러그 (영문 kebab-case)</label>
-        <input id="n-slug" type="text" class="mono" placeholder="why-my-web-looks-like-ai-slop" />
+        <label for="n-slug">슬러그 (영문 kebab-case)</label>
+        <input id="n-slug" type="text" class="mono" placeholder="why-my-web-looks-like-ai-slop" autocomplete="off" spellcheck="false" required />
+        <span id="n-slug-hint" class="hint" aria-live="polite"></span>
       </div>
       <div class="field">
-        <label>제목 (한국어)</label>
+        <label for="n-title">제목 (한국어)</label>
         <input id="n-title" type="text" placeholder="왜 내가 만든 웹은 AI Slop 같을까?" />
       </div>
       <div class="field">
-        <label>주제 (필수)</label>
-        <input id="n-category" type="text" value="AI Workflow" />
+        <label for="n-category">주제 (필수)</label>
+        <input id="n-category" type="text" list="dl-category" value="AI Workflow" autocomplete="off" />
       </div>
       <div class="field">
-        <label>연재명 (선택)</label>
-        <input id="n-series" type="text" placeholder="AI 같지 않게 AI 쓰기" />
+        <label for="n-series">연재명 (선택 · 한국어)</label>
+        <input id="n-series" type="text" list="dl-series-ko" placeholder="비워두면 단편 · 기존 연재 선택" autocomplete="off" />
       </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:4px;">
-        <button id="n-cancel" class="btn">취소</button>
-        <button id="n-create" class="btn btn-primary">생성</button>
+      <datalist id="dl-series-ko"></datalist>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>취소</button>
+        <button type="submit" class="btn btn-primary">생성</button>
       </div>
-    </div>
-  </div>
+    </form>
+  </dialog>
 
-  <!-- Publish Confirm Modal -->
-  <div id="pub-modal" class="modal-bg">
-    <div class="modal">
-      <div style="font-size:14px; font-weight:600;">GitHub Pages에 발행할까요?</div>
-      <p style="margin:0; font-size:12.5px; color:var(--muted); line-height:1.6;">
-        한국어·영문 모두 <span class="mono">draft: false</span>로 전환하고, 스키마 검증과 Astro 빌드를 통과한 뒤 <span class="mono">origin/main</span>에 자동 푸시합니다.
+  <!-- Publish -->
+  <dialog id="pub-dialog">
+    <div class="dialog-body">
+      <h2 class="dialog-title">GitHub Pages에 발행할까요?</h2>
+      <p class="dialog-text">
+        한국어·영문 모두 <span class="mono">draft: false</span>로 전환하고, 스키마 검증과 Astro 빌드를 통과하면 이 글 파일과 글이 쓰는 이미지만 원격 최신(<span class="mono">origin/main</span>) 위에 커밋해 푸시합니다. 다른 PC에서 올린 커밋은 그대로 두고, 로컬에서 아직 푸시하지 않은 다른 커밋은 올라가지 않습니다. 실패하면 파일을 원래대로 되돌립니다.
       </p>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button id="p-cancel" class="btn">취소</button>
-        <button id="p-confirm" class="btn btn-primary">발행 및 푸시</button>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>취소</button>
+        <button type="button" id="p-confirm" class="btn btn-primary">발행 및 푸시</button>
       </div>
     </div>
-  </div>
+  </dialog>
 
-  <div id="toast" class="toast"></div>
+  <!-- Delete -->
+  <dialog id="del-dialog">
+    <form id="del-form" class="dialog-body" novalidate>
+      <h2 class="dialog-title">이 글을 삭제할까요?</h2>
+      <p class="dialog-text"><strong id="del-title"></strong></p>
+      <div class="callout">
+        한국어·영문 파일을 영구 삭제합니다. 되돌릴 수 없습니다 (커밋된 적 없는 초안은 git 에도 남지 않습니다). 글에 쓰인 이미지는 다른 글과 함께 쓸 수 있어 지우지 않습니다.
+      </div>
+      <div id="del-live" class="callout warn" hidden>
+        <label class="check">
+          <input id="del-unpublish" type="checkbox" />
+          <span>사이트에서도 내리기<br /><span style="color:var(--muted)">원격 최신(<span class="mono">origin/main</span>)에서 이 글 파일을 지우는 커밋을 바로 푸시합니다. 체크하지 않으면 로컬 파일만 지우고, 사이트에는 그대로 남습니다.</span></span>
+        </label>
+      </div>
+      <div class="field">
+        <label for="del-confirm">확인을 위해 <code id="del-slug"></code> 를 입력하세요</label>
+        <input id="del-confirm" class="confirm-input mono" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>취소</button>
+        <button type="submit" id="del-submit" class="btn btn-danger-solid" disabled>삭제</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Pull from remote -->
+  <dialog id="pull-dialog" class="wide">
+    <form id="pull-form" class="dialog-body" novalidate>
+      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
+        <h2 class="dialog-title">원격에서 가져오기</h2>
+        <span id="pull-ref" class="mono pull-summary"></span>
+      </div>
+      <p class="dialog-text">원격(<span class="mono">origin/main</span>)의 글 파일과 그 글이 쓰는 이미지만 바꿉니다. 로컬에만 있는 초안과 사이트 코드는 건드리지 않습니다.</p>
+      <div id="pull-bulk" style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" data-bulk="both">양쪽에 있는 글</button>
+        <button type="button" class="btn btn-sm" data-bulk="all">원격 전부</button>
+        <button type="button" class="btn btn-sm" data-bulk="none">선택 해제</button>
+      </div>
+      <div id="pull-list" class="pull-list"></div>
+      <span id="pull-summary" class="pull-summary"></span>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>취소</button>
+        <button type="submit" id="pull-submit" class="btn btn-primary" disabled>가져오기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
     const ASTRO_ORIGIN = 'http://localhost:__ASTRO_PORT__';
+    const FILTER_KEY = 'studio.explorer.v1';
+    const $ = (id) => document.getElementById(id);
+    const today = () => new Date().toISOString().slice(0, 10);
+    const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+
     const state = {
       posts: [],
       slug: null,
@@ -506,28 +560,174 @@
       model: '',
       dirty: false,
       busy: false,
+      remote: null, // { remoteSha, posts: [{ slug, status, files }] }
+      filter: { q: '', status: 'all', category: '', sort: 'newest', ...JSON.parse(localStorage.getItem(FILTER_KEY) || '{}'), q: '' },
     };
+    let selectSeq = 0;
 
-    const $ = (id) => document.getElementById(id);
-
+    // ── Feedback ──
     let toastTimer;
-    function toast(msg) {
+    function toast(msg, { error = false } = {}) {
       const el = $('toast');
       el.textContent = msg;
+      el.classList.toggle('error', error);
       el.classList.add('show');
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      toastTimer = setTimeout(() => el.classList.remove('show'), error ? 6000 : 2800);
     }
 
-    async function api(path, opts) {
-      const res = await fetch(path, opts);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Request failed');
+    async function api(path, { method = 'GET', body } = {}) {
+      const res = await fetch(path, {
+        method,
+        headers: body ? { 'Content-Type': 'application/json' } : undefined,
+        body: body ? JSON.stringify(body) : undefined,
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error(data.error || `요청 실패 (${res.status})`), { status: res.status });
       return data;
     }
 
+    /** Runs one user action at a time; errors become a toast instead of an unhandled rejection. */
+    async function run(fn) {
+      if (state.busy) return;
+      setBusy(true);
+      try {
+        await fn();
+      } catch (err) {
+        toast(err.message, { error: true });
+      } finally {
+        setBusy(false);
+      }
+    }
+
+    function setBusy(flag) {
+      state.busy = flag;
+      const noPost = !state.slug;
+      $('btn-save').disabled = flag || noPost;
+      $('btn-publish').disabled = flag || noPost;
+      $('btn-delete').disabled = flag || noPost;
+      $('btn-pull').disabled = flag;
+      $('btn-pull-one').disabled = flag;
+      updateSyncButton();
+      updatePullSubmit();
+    }
+
+    // ── Explorer ──
+    const STATUS_TABS = [
+      ['all', '전체', () => true],
+      ['draft', '초안', (p) => p.draft && p.hasKo && p.hasEn],
+      ['live', '발행', (p) => !p.draft],
+      ['missing', '짝 누락', (p) => !p.hasKo || !p.hasEn],
+    ];
+    const SORTS = {
+      newest: (a, b) => b.date.localeCompare(a.date) || b.updatedAt - a.updatedAt,
+      oldest: (a, b) => a.date.localeCompare(b.date) || a.updatedAt - b.updatedAt,
+      title: (a, b) => titleOf(a).localeCompare(titleOf(b), 'ko'),
+      updated: (a, b) => b.updatedAt - a.updatedAt,
+    };
+    const titleOf = (p) => p.titleKo || p.titleEn || p.slug;
+
+    function saveFilter() {
+      const { status, category, sort } = state.filter;
+      localStorage.setItem(FILTER_KEY, JSON.stringify({ status, category, sort }));
+    }
+
+    function visiblePosts() {
+      const { q, status, category, sort } = state.filter;
+      const tokens = q.toLowerCase().normalize('NFC').split(/\s+/).filter(Boolean);
+      const statusTest = STATUS_TABS.find(([key]) => key === status)?.[2] ?? (() => true);
+      return state.posts
+        .filter((p) => statusTest(p) && (!category || p.category === category) && tokens.every((t) => p.haystack.includes(t)))
+        .sort(SORTS[sort] ?? SORTS.newest);
+    }
+
+    function renderExplorer() {
+      const { status, category, q } = state.filter;
+      $('status-seg').innerHTML = STATUS_TABS.map(([key, label, test]) =>
+        `<button type="button" data-status="${key}" aria-pressed="${status === key}">${label} <span class="n mono">${state.posts.filter(test).length}</span></button>`,
+      ).join('');
+
+      const counts = new Map();
+      for (const p of state.posts) if (p.category) counts.set(p.category, (counts.get(p.category) ?? 0) + 1);
+      const cats = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]));
+      $('category-chips').innerHTML = cats.length < 1 ? '' : [
+        `<button type="button" class="chip" data-category="" aria-pressed="${!category}">전체 주제</button>`,
+        ...cats.map(([name, n]) => `<button type="button" class="chip" data-category="${escapeHtml(name)}" aria-pressed="${category === name}">${escapeHtml(name)} <span class="n mono">${n}</span></button>`),
+      ].join('');
+      $('sort').value = state.filter.sort;
+
+      const posts = visiblePosts();
+      $('list-count').textContent = posts.length === state.posts.length ? `${posts.length}` : `${posts.length}/${state.posts.length}`;
+      const filtered = q || category || status !== 'all';
+      $('filter-summary').innerHTML = filtered ? `<button type="button" class="btn btn-sm" data-clear-filters>필터 지우기</button>` : '';
+
+      if (posts.length === 0) {
+        $('post-list').innerHTML = state.posts.length === 0
+          ? `<div class="list-empty">글이 없습니다</div>`
+          : `<div class="list-empty">조건에 맞는 글이 없습니다<button type="button" class="btn btn-sm" data-clear-filters>필터 지우기</button></div>`;
+        return;
+      }
+      $('post-list').innerHTML = posts.map((p) => {
+        const missing = !p.hasKo ? 'KO 없음' : !p.hasEn ? 'EN 없음' : '';
+        const series = p.seriesKo ? ` · ${p.seriesKo}${p.seriesOrder ? ` #${p.seriesOrder}` : ''}` : '';
+        return `<button type="button" class="post-item" data-slug="${p.slug}" aria-current="${p.slug === state.slug}" title="${escapeHtml(titleOf(p))}">
+          <span class="post-item-title">${escapeHtml(titleOf(p))}</span>
+          <span class="post-item-slug mono">${p.slug}</span>
+          <span class="post-item-meta mono">
+            <span>${escapeHtml(p.date)} · ${escapeHtml(p.category || '-')}${escapeHtml(series)}</span>
+            <span class="post-item-badges">${missing ? `<span class="badge warn">${missing}</span>` : ''}<span class="badge">${p.draft ? 'DRAFT' : 'LIVE'}</span></span>
+          </span>
+        </button>`;
+      }).join('');
+    }
+
+    function renderDatalists() {
+      const uniq = (values) => [...new Set(values.filter(Boolean))].sort((a, b) => a.localeCompare(b, 'ko'));
+      const options = (values) => uniq(values).map((v) => `<option value="${escapeHtml(v)}"></option>`).join('');
+      $('dl-category').innerHTML = options(state.posts.map((p) => p.category));
+      $('dl-series').innerHTML = options(state.posts.map((p) => (state.lang === 'ko' ? p.seriesKo : p.seriesEn)));
+      $('dl-series-ko').innerHTML = options(state.posts.map((p) => p.seriesKo));
+    }
+
+    async function loadList() {
+      const data = await api('/api/posts');
+      state.posts = data.posts.map((p) => ({
+        ...p,
+        haystack: [p.titleKo, p.titleEn, p.slug, p.summaryKo, p.summaryEn, p.category, p.seriesKo, p.seriesEn, ...p.tags]
+          .join(' ').toLowerCase().normalize('NFC'),
+      }));
+      if (data.model) state.model = data.model;
+      renderExplorer();
+      renderDatalists();
+      updateSyncButton();
+    }
+
+    $('q').addEventListener('input', (e) => { state.filter.q = e.target.value; renderExplorer(); });
+    $('q').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') { const first = visiblePosts()[0]; if (first) openPost(first.slug); }
+      if (e.key === 'Escape') { e.target.value = ''; state.filter.q = ''; renderExplorer(); }
+    });
+    $('sort').addEventListener('change', (e) => { state.filter.sort = e.target.value; saveFilter(); renderExplorer(); });
+    document.querySelector('.sidebar').addEventListener('click', (e) => {
+      const t = e.target.closest('[data-status],[data-category],[data-slug],[data-clear-filters]');
+      if (!t) return;
+      if (t.dataset.slug) return openPost(t.dataset.slug);
+      if ('clearFilters' in t.dataset) {
+        state.filter = { ...state.filter, q: '', status: 'all', category: '' };
+        $('q').value = '';
+      } else if (t.dataset.status) state.filter.status = t.dataset.status;
+      else state.filter.category = state.filter.category === t.dataset.category ? '' : t.dataset.category;
+      saveFilter();
+      renderExplorer();
+    });
+
+    // ── Editor ──
+    function currentDoc() {
+      return state.pair?.[state.lang] ?? null;
+    }
+
     function readForm() {
-      const orderVal = $('f-order').value.trim();
+      const order = $('f-order').value.trim();
       return {
         frontmatter: {
           title: $('f-title').value.trim(),
@@ -535,182 +735,300 @@
           category: $('f-category').value.trim(),
           date: $('f-date').value.trim(),
           series: $('f-series').value.trim(),
-          seriesOrder: orderVal ? Number(orderVal) : undefined,
+          seriesOrder: order ? Number(order) : undefined,
           tags: $('f-tags').value.split(',').map((s) => s.trim()).filter(Boolean),
-          draft: state.pair?.[state.lang]?.frontmatter.draft ?? true,
+          draft: currentDoc()?.frontmatter.draft ?? true,
         },
         content: $('f-body').value,
       };
     }
 
     function fillForm() {
-      const otherLang = state.lang === 'ko' ? 'en' : 'ko';
-      const fallback = state.pair?.[otherLang]?.frontmatter || {};
-      const doc = state.pair?.[state.lang] || {
-        frontmatter: {
-          title: '',
-          summary: '',
-          category: fallback.category || '',
-          date: fallback.date || new Date().toISOString().slice(0, 10),
-          series: '',
-          seriesOrder: fallback.seriesOrder,
-          tags: fallback.tags || [],
-          draft: true,
-        },
+      const other = state.pair?.[state.lang === 'ko' ? 'en' : 'ko']?.frontmatter ?? {};
+      const doc = currentDoc() ?? {
+        frontmatter: { title: '', summary: '', category: other.category || '', date: other.date || today(), series: '', seriesOrder: other.seriesOrder, tags: other.tags || [], draft: true },
         body: '',
       };
-      $('f-title').value = doc.frontmatter.title || '';
-      $('f-summary').value = doc.frontmatter.summary || '';
-      $('f-category').value = doc.frontmatter.category || '';
-      $('f-date').value = doc.frontmatter.date || '';
-      $('f-series').value = doc.frontmatter.series || '';
-      $('f-order').value = doc.frontmatter.seriesOrder || '';
-      $('f-tags').value = (doc.frontmatter.tags || []).join(', ');
+      const fm = doc.frontmatter;
+      $('f-title').value = fm.title || '';
+      $('f-summary').value = fm.summary || '';
+      $('f-category').value = fm.category || '';
+      $('f-date').value = fm.date || '';
+      $('f-series').value = fm.series || '';
+      $('f-order').value = fm.seriesOrder || '';
+      $('f-tags').value = (fm.tags || []).join(', ');
       $('f-body').value = doc.body || '';
-      $('draft-pill').textContent = doc.frontmatter.draft ? 'DRAFT' : 'LIVE';
+      $('draft-pill').textContent = !currentDoc() ? 'NEW' : fm.draft ? 'DRAFT' : 'LIVE';
+      document.querySelectorAll('.lang-tab').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === state.lang)));
       setDirty(false);
       updateStats();
       updateSyncButton();
+      renderDatalists();
     }
 
     function setDirty(flag) {
       state.dirty = flag;
-      $('dirty-dot').classList.toggle('show', flag);
+      $('dirty-dot').hidden = !flag;
+      updateSyncButton();
     }
 
     function updateStats() {
       const text = $('f-body').value.replace(/```[\s\S]*?```/g, '').trim();
       const chars = text.replace(/\s+/g, '').length;
-      const mins = Math.max(1, Math.round(chars / 480));
-      $('md-stats').textContent = `${chars.toLocaleString()}자 · ${mins}m`;
+      $('md-stats').textContent = `${chars.toLocaleString()}자 · ${Math.max(1, Math.round(chars / 480))}m`;
     }
 
     function updateSyncButton() {
       const target = state.lang === 'ko' ? 'EN' : 'KO';
-      const synced = Boolean(state.slug && state.pair && state.pair.syncNeeded === false);
+      const synced = Boolean(state.pair && state.pair.syncNeeded === false && !state.dirty);
       $('sync-label').textContent = synced ? `${target} 동기화됨` : `${target} 동기화`;
       $('sync-model').textContent = state.model || state.pair?.model || '';
       $('btn-sync').disabled = state.busy || !state.slug || synced;
     }
 
+    function updateRemoteButton() {
+      const remotePost = state.remote?.posts.find((p) => p.slug === state.slug);
+      $('btn-pull-one').hidden = !remotePost;
+    }
+
     function updatePreview(bust = false) {
-      if (!state.slug) return;
-      const path = state.lang === 'ko' ? `/posts/${state.slug}/` : `/en/posts/${state.slug}/`;
-      const url = `${ASTRO_ORIGIN}${path}${bust ? `?t=${Date.now()}` : ''}`;
-      $('preview-url').textContent = `${ASTRO_ORIGIN}${path}`;
-      $('preview-frame').src = url;
+      const route = !state.slug ? '/' : state.lang === 'ko' ? `/posts/${state.slug}/` : `/en/posts/${state.slug}/`;
+      $('preview-url').textContent = `${ASTRO_ORIGIN}${route}`;
+      $('preview-frame').src = `${ASTRO_ORIGIN}${route}${bust ? `?t=${Date.now()}` : ''}`;
     }
 
-    function renderList() {
-      const el = $('post-list');
-      if (state.posts.length === 0) {
-        el.innerHTML = `<div class="empty-state">글이 없습니다</div>`;
-        return;
-      }
-      el.innerHTML = state.posts.map((p) => `
-        <button class="post-item ${p.slug === state.slug ? 'active' : ''}" data-slug="${p.slug}">
-          <div class="post-item-title">${(p.titleKo || p.titleEn || p.slug).replace(/</g, '&lt;')}</div>
-          <div class="post-item-meta mono">
-            <span>${p.category || '-'}</span>
-            <span>${p.draft ? 'DRAFT' : 'LIVE'}</span>
-          </div>
-        </button>
-      `).join('');
-      el.querySelectorAll('[data-slug]').forEach((btn) => {
-        btn.addEventListener('click', () => selectPost(btn.dataset.slug));
-      });
-    }
-
-    function setBusy(flag) {
-      state.busy = flag;
-      const disabled = flag || !state.slug;
-      $('btn-save').disabled = disabled;
-      $('btn-publish').disabled = disabled;
-      updateSyncButton();
-    }
-
-    async function loadList() {
-      const data = await api('/api/posts');
-      state.posts = data.posts;
-      if (data.model) state.model = data.model;
-      renderList();
-      updateSyncButton();
-    }
-
-    async function selectPost(slug) {
+    function showEditor(slug, message) {
       state.slug = slug;
-      state.pair = await api(`/api/post?slug=${encodeURIComponent(slug)}`);
-      $('status-slug').textContent = slug;
-      $('editor-empty').style.display = 'none';
-      $('editor-wrap').style.display = 'flex';
-      setBusy(false);
+      $('status-slug').textContent = slug ?? '';
+      $('editor-wrap').hidden = !slug;
+      $('editor-empty').hidden = Boolean(slug);
+      if (!slug) {
+        state.pair = null;
+        $('editor-empty').textContent = message || '좌측에서 글을 선택하거나 새 글을 만들어 시작하세요.';
+        setDirty(false);
+      }
+      setBusy(state.busy);
+      updateRemoteButton();
+    }
+
+    /** Loads a post; a slower earlier request can never overwrite a later one. */
+    async function selectPost(slug) {
+      const seq = ++selectSeq;
+      const pair = await api(`/api/post?slug=${encodeURIComponent(slug)}`);
+      if (seq !== selectSeq) return;
+      state.pair = pair;
+      showEditor(slug);
       fillForm();
-      renderList();
+      renderExplorer();
       updatePreview();
     }
 
-    async function saveActive(silent = false) {
-      if (!state.slug) return;
-      const { frontmatter, content } = readForm();
-      const res = await api('/api/post', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug: state.slug, lang: state.lang, frontmatter, content }),
+    /** Switching posts keeps unsaved edits: they are saved first, or the switch is cancelled. */
+    function openPost(slug) {
+      if (slug === state.slug) return;
+      run(async () => {
+        if (state.dirty && !(await save({ silent: true }))) return;
+        await selectPost(slug);
       });
-      state.pair = res.pair;
+    }
+
+    /**
+     * Saves the active language. Returns false when the file changed outside the studio
+     * and the user kept their edits (nothing written).
+     */
+    async function save({ silent = false } = {}) {
+      if (!state.slug) return true;
+      const { frontmatter, content } = readForm();
+      try {
+        const res = await api('/api/post', {
+          method: 'PUT',
+          body: { slug: state.slug, lang: state.lang, frontmatter, content, baseHash: currentDoc()?.hash ?? null },
+        });
+        state.pair = res.pair;
+      } catch (err) {
+        if (err.status !== 409) throw err;
+        if (confirm(`${err.message}\n\n[확인] 내 변경을 버리고 파일에서 다시 불러오기\n[취소] 편집 내용을 그대로 두기`)) {
+          await selectPost(state.slug);
+        }
+        return false;
+      }
       setDirty(false);
-      updateSyncButton();
+      $('draft-pill').textContent = currentDoc()?.frontmatter.draft ? 'DRAFT' : 'LIVE';
       await loadList();
       updatePreview(true);
       if (!silent) toast(`${state.lang.toUpperCase()} 저장 완료`);
+      return true;
     }
 
     async function syncOtherLanguage() {
-      if (!state.slug || state.busy || state.pair?.syncNeeded === false) return;
-      setBusy(true);
+      if (!state.slug) return;
       toast(`${state.model || 'Gemini'} 번역 동기화 중…`);
-      try {
-        const { frontmatter, content } = readForm();
-        const res = await api('/api/sync-lang', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ slug: state.slug, sourceLang: state.lang, frontmatter, content }),
-        });
-        state.pair = res.pair;
-        setDirty(false);
-        await loadList();
-        toast(`${state.lang.toUpperCase()} → ${res.targetLang.toUpperCase()} 동기화 완료!`);
-      } catch (err) {
-        toast(`동기화 실패: ${err.message}`);
-      } finally {
-        setBusy(false);
-      }
+      const { frontmatter, content } = readForm();
+      const res = await api('/api/sync-lang', {
+        method: 'POST',
+        body: { slug: state.slug, sourceLang: state.lang, frontmatter, content, baseHash: currentDoc()?.hash ?? null },
+      });
+      state.pair = res.pair;
+      setDirty(false);
+      await loadList();
+      const diagCount = res.translatedDiagrams?.length ?? 0;
+      toast(
+        `${state.lang.toUpperCase()} → ${res.targetLang.toUpperCase()} 동기화 완료${diagCount ? ` (다이어그램 ${diagCount}개 번역 포함)` : ''}`,
+      );
     }
 
     async function publishCurrent() {
-      if (!state.slug || state.busy) return;
-      $('pub-modal').classList.remove('open');
-      setBusy(true);
+      $('pub-dialog').close();
+      if (state.dirty && !(await save({ silent: true }))) return;
       toast('검증 · 빌드 · GitHub Pages 푸시 중…');
-      try {
-        await saveActive(true);
-        const res = await api('/api/publish', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ slug: state.slug }),
-        });
-        state.pair = res.pair;
-        fillForm();
-        await loadList();
-        toast('발행 및 푸시 완료! 곧 tgyu-lee.github.io에 반영됩니다.');
-      } catch (err) {
-        toast(`발행 실패: ${err.message}`);
-      } finally {
-        setBusy(false);
-      }
+      const res = await api('/api/publish', { method: 'POST', body: { slug: state.slug } });
+      state.pair = res.pair;
+      fillForm();
+      await loadList();
+      refreshRemote({ fetch: false });
+      toast(res.committed ? '발행 및 푸시 완료! 곧 tgyu-lee.github.io에 반영됩니다.' : '원격과 내용이 같아 올릴 것이 없습니다.');
     }
 
-    // Undo-friendly Markdown editing helpers
+    // ── Delete ──
+    function openDelete() {
+      if (!state.slug) return;
+      const post = state.posts.find((p) => p.slug === state.slug);
+      $('del-title').textContent = post ? titleOf(post) : state.slug;
+      $('del-slug').textContent = state.slug;
+      $('del-live').hidden = !post || post.draft;
+      $('del-unpublish').checked = false;
+      $('del-confirm').value = '';
+      $('del-submit').disabled = true;
+      $('del-dialog').showModal();
+      $('del-confirm').focus();
+    }
+
+    $('del-confirm').addEventListener('input', (e) => {
+      $('del-submit').disabled = e.target.value.trim() !== state.slug;
+    });
+
+    $('del-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const slug = state.slug;
+      const typed = $('del-confirm').value.trim();
+      if (typed !== slug) return;
+      const unpublish = !$('del-live').hidden && $('del-unpublish').checked;
+      run(async () => {
+        const res = await api('/api/post', { method: 'DELETE', body: { slug, confirm: typed, unpublish } });
+        $('del-dialog').close();
+        showEditor(null, `"${slug}" 를 삭제했습니다.`);
+        await loadList();
+        updatePreview();
+        refreshRemote({ fetch: false });
+        toast(res.pushed ? `삭제하고 사이트에서 내렸습니다 (푸시 완료): ${slug}` : `삭제했습니다: ${slug}`);
+      });
+    });
+
+    // ── Pull from remote ──
+    const PULL_LABEL = {
+      update: ['원격 변경', ''],
+      'remote-only': ['원격에만 있음', ''],
+      conflict: ['충돌', '로컬과 원격이 둘 다 바뀌었습니다. 가져오면 로컬본은 temp/pull-backups/ 에 백업됩니다.'],
+      ahead: ['로컬이 최신', '아직 push 하지 않은 로컬 수정이 있습니다. 가져오면 로컬본은 temp/pull-backups/ 에 백업됩니다.'],
+      same: ['원격과 같음', ''],
+    };
+    let pullOnly = null; // slug when opened from the editor
+
+    async function refreshRemote({ fetch = true } = {}) {
+      try {
+        state.remote = await api(`/api/remote?fetch=${fetch ? 1 : 0}`);
+      } catch {
+        state.remote = null; // offline or no remote: the button simply stays hidden
+      }
+      updateRemoteButton();
+      return state.remote;
+    }
+
+    function pullCandidates() {
+      const posts = state.remote?.posts ?? [];
+      return pullOnly ? posts.filter((p) => p.slug === pullOnly) : posts.filter((p) => p.status !== 'same' && p.status !== 'ahead');
+    }
+
+    function renderPullList(selectedSlugs) {
+      const posts = pullCandidates();
+      const titles = new Map(state.posts.map((p) => [p.slug, titleOf(p)]));
+      $('pull-ref').textContent = state.remote ? `origin/main @ ${state.remote.remoteSha.slice(0, 7)}` : '';
+      $('pull-bulk').hidden = Boolean(pullOnly);
+      if (posts.length === 0) {
+        $('pull-list').innerHTML = `<div class="list-empty">가져올 글이 없습니다. 원격과 로컬이 같습니다.</div>`;
+      } else {
+        $('pull-list').innerHTML = posts.map((p) => {
+          const [label, note] = PULL_LABEL[p.status];
+          const disabled = p.status === 'same';
+          return `<label class="pull-row">
+            <input type="checkbox" value="${p.slug}" ${selectedSlugs.has(p.slug) && !disabled ? 'checked' : ''} ${disabled ? 'disabled' : ''} />
+            <span><span class="t">${escapeHtml(titles.get(p.slug) ?? p.slug)}</span><br /><span class="s mono">${p.slug} · ${p.files.map((f) => f.lang.toUpperCase()).join('·')}</span>${note ? `<div class="note">${note}</div>` : ''}</span>
+            <span class="badge ${p.status === 'conflict' || p.status === 'ahead' ? 'warn' : ''}">${label}</span>
+          </label>`;
+        }).join('');
+      }
+      const hidden = (state.remote?.posts.length ?? 0) - posts.length;
+      $('pull-summary').textContent = !pullOnly && hidden > 0 ? `원격과 같거나 로컬이 더 최신인 글 ${hidden}개는 목록에서 뺐습니다.` : '';
+      updatePullSubmit();
+    }
+
+    function selectedPullSlugs() {
+      return [...$('pull-list').querySelectorAll('input:checked')].map((i) => i.value);
+    }
+
+    function updatePullSubmit() {
+      const n = selectedPullSlugs().length;
+      $('pull-submit').disabled = n === 0 || state.busy;
+      $('pull-submit').textContent = n ? `${n}개 가져오기` : '가져오기';
+    }
+
+    async function openPull(slug = null) {
+      pullOnly = slug;
+      run(async () => {
+        if (state.dirty && !(await save({ silent: true }))) return;
+        $('pull-list').innerHTML = `<div class="list-empty">origin/main 을 확인하는 중…</div>`;
+        $('pull-summary').textContent = '';
+        $('pull-submit').disabled = true;
+        $('pull-dialog').showModal();
+        await refreshRemote({ fetch: true });
+        if (!state.remote) throw new Error('원격 저장소를 확인하지 못했습니다 (네트워크나 git 인증을 확인해 주세요).');
+        // Default: only posts that exist on both sides and changed only on the remote.
+        // Conflicts and local-ahead posts are never pre-selected; one-post mode selects that post.
+        const defaults = pullOnly
+          ? new Set(state.remote.posts.filter((p) => p.slug === pullOnly && p.status !== 'same').map((p) => p.slug))
+          : new Set(state.remote.posts.filter((p) => p.status === 'update').map((p) => p.slug));
+        renderPullList(defaults);
+      });
+    }
+
+    $('pull-list').addEventListener('change', updatePullSubmit);
+    $('pull-bulk').addEventListener('click', (e) => {
+      const mode = e.target.closest('[data-bulk]')?.dataset.bulk;
+      if (!mode) return;
+      const take = { both: ['update'], all: ['update', 'remote-only'], none: [] }[mode];
+      const statusOf = new Map(pullCandidates().map((p) => [p.slug, p.status]));
+      $('pull-list').querySelectorAll('input[type=checkbox]').forEach((input) => {
+        input.checked = take.includes(statusOf.get(input.value));
+      });
+      updatePullSubmit();
+    });
+
+    $('pull-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const slugs = selectedPullSlugs();
+      if (slugs.length === 0) return;
+      run(async () => {
+        const res = await api('/api/remote/pull', { method: 'POST', body: { slugs, expectSha: state.remote.remoteSha } });
+        $('pull-dialog').close();
+        await loadList();
+        await refreshRemote({ fetch: false });
+        if (state.slug && res.pulled.includes(state.slug)) await selectPost(state.slug);
+        const backup = res.backups.length ? `\n로컬본 백업 ${res.backups.length}개: temp/pull-backups/` : '';
+        toast(`${res.pulled.length}개 글을 원격 버전으로 가져왔습니다${res.images ? ` (이미지 ${res.images}개)` : ''}.${backup}`);
+      });
+    });
+
+    // ── Markdown editing helpers (undo-friendly) ──
     function insertTextUndoable(ta, text, selStartOffset, selEndOffset) {
       ta.focus();
       const start = ta.selectionStart;
@@ -730,8 +1048,6 @@
       const val = ta.value;
       const selected = val.slice(start, end);
       const mLen = marker.length;
-
-      // Toggle off if already wrapped
       if (start >= mLen && val.slice(start - mLen, start) === marker && val.slice(end, end + mLen) === marker) {
         ta.setSelectionRange(start - mLen, end + mLen);
         insertTextUndoable(ta, selected, 0, selected.length);
@@ -741,33 +1057,37 @@
       insertTextUndoable(ta, `${marker}${inner}${marker}`, mLen, mLen + inner.length);
     }
 
-    function prefixLines(ta, prefix) {
+    function selectedLines(ta) {
       const val = ta.value;
       const lineStart = val.lastIndexOf('\n', ta.selectionStart - 1) + 1;
       const lineEndIdx = val.indexOf('\n', ta.selectionEnd);
       const lineEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
-      const block = val.slice(lineStart, lineEnd);
-      const updated = block.split('\n').map((l) => (l.startsWith(prefix) ? l.slice(prefix.length) : `${prefix}${l}`)).join('\n');
+      return { lineStart, lineEnd, block: val.slice(lineStart, lineEnd) };
+    }
+
+    function replaceLines(ta, mapLine) {
+      const { lineStart, lineEnd, block } = selectedLines(ta);
+      const updated = block.split('\n').map(mapLine).join('\n');
       ta.setSelectionRange(lineStart, lineEnd);
       insertTextUndoable(ta, updated, 0, updated.length);
     }
 
+    const prefixLines = (ta, prefix) => replaceLines(ta, (l) => (l.startsWith(prefix) ? l.slice(prefix.length) : `${prefix}${l}`));
+
     function insertLink(ta) {
       const selected = ta.value.slice(ta.selectionStart, ta.selectionEnd);
       if (/^https?:\/\//i.test(selected.trim())) {
-        const text = `[링크 텍스트](${selected.trim()})`;
-        insertTextUndoable(ta, text, 1, 7);
+        insertTextUndoable(ta, `[링크 텍스트](${selected.trim()})`, 1, 7);
       } else {
         const label = selected || '텍스트';
-        const url = 'https://';
-        const text = `[${label}](${url})`;
-        insertTextUndoable(ta, text, label.length + 3, label.length + 3 + url.length);
+        insertTextUndoable(ta, `[${label}](https://)`, label.length + 3, label.length + 11);
       }
     }
 
     async function uploadImageFile(file) {
       if (!file || !state.slug) return;
-      toast('이미지 업로드 중…');
+      const isDiagram = /\.drawio(\.svg)?$/i.test(file.name || '') || file.type === 'image/svg+xml';
+      toast(isDiagram ? 'Draw.io 다이어그램 처리 중…' : '이미지 업로드 중…');
       const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onload = () => resolve(reader.result);
@@ -776,178 +1096,215 @@
       });
       const res = await api('/api/upload-image', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug: state.slug, filename: file.name || 'paste.png', dataUrl }),
+        body: { slug: state.slug, lang: state.lang, filename: file.name || 'paste.png', dataUrl },
       });
-      const ta = $('f-body');
-      const snippet = `![설명](${res.url})`;
-      insertTextUndoable(ta, snippet, 2, 4);
-      toast(`이미지 저장 완료: ${res.url}`);
+      const placeholder = res.kind === 'diagram' ? '다이어그램 설명' : '설명';
+      insertTextUndoable($('f-body'), `![${placeholder}](${res.url})`, 2, 2 + placeholder.length);
+      const warnText = res.warnings?.length ? `\n주의: ${res.warnings[0]}` : '';
+      toast(`${res.kind === 'diagram' ? '다이어그램' : '이미지'} 저장 완료: ${res.url}${warnText}`);
     }
+    const uploadSafely = (file) => uploadImageFile(file).catch((err) => toast(err.message, { error: true }));
 
     function applyMdAction(action) {
       const ta = $('f-body');
-      if (action === 'bold') wrapInline(ta, '**', '굵은 텍스트');
-      else if (action === 'italic') wrapInline(ta, '*', '기울임');
-      else if (action === 'code') wrapInline(ta, '`', 'code');
-      else if (action === 'link') insertLink(ta);
-      else if (action === 'h2') prefixLines(ta, '## ');
-      else if (action === 'h3') prefixLines(ta, '### ');
-      else if (action === 'quote') prefixLines(ta, '> ');
-      else if (action === 'codeblock') {
-        const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd) || '코드를 입력하세요';
-        const block = `\`\`\`text\n${sel}\n\`\`\``;
-        insertTextUndoable(ta, block, 3, 7);
-      } else if (action === 'details') {
-        const sel = ta.value.slice(ta.selectionStart, ta.selectionEnd) || '내용을 입력하세요';
-        const block = `<details>\n<summary>원문 보기</summary>\n\n${sel}\n\n</details>`;
-        insertTextUndoable(ta, block, 19, 24);
-      } else if (action === 'compare') {
-        const block = `<div class="compare-grid">\n  <figure>\n    <figcaption>Before · 설명</figcaption>\n    <img src="/images/before.png" alt="Before" loading="lazy" />\n  </figure>\n  <figure>\n    <figcaption>After · 설명</figcaption>\n    <img src="/images/after.png" alt="After" loading="lazy" />\n  </figure>\n</div>`;
-        insertTextUndoable(ta, block, 43, 55);
-      } else if (action === 'image') {
-        $('img-picker').click();
+      const sel = () => ta.value.slice(ta.selectionStart, ta.selectionEnd);
+      switch (action) {
+        case 'bold': return wrapInline(ta, '**', '굵은 텍스트');
+        case 'italic': return wrapInline(ta, '*', '기울임');
+        case 'code': return wrapInline(ta, '`', 'code');
+        case 'link': return insertLink(ta);
+        case 'h2': return prefixLines(ta, '## ');
+        case 'h3': return prefixLines(ta, '### ');
+        case 'quote': return prefixLines(ta, '> ');
+        case 'codeblock': return insertTextUndoable(ta, `\`\`\`text\n${sel() || '코드를 입력하세요'}\n\`\`\``, 3, 7);
+        case 'details': return insertTextUndoable(ta, `<details>\n<summary>원문 보기</summary>\n\n${sel() || '내용을 입력하세요'}\n\n</details>`, 19, 24);
+        case 'compare': return insertTextUndoable(ta, `<div class="compare-grid">\n  <figure>\n    <figcaption>Before · 설명</figcaption>\n    <img src="/images/before.png" alt="Before" loading="lazy" />\n  </figure>\n  <figure>\n    <figcaption>After · 설명</figcaption>\n    <img src="/images/after.png" alt="After" loading="lazy" />\n  </figure>\n</div>`, 43, 55);
+        case 'image': return $('img-picker').click();
+        case 'diagram': return $('diagram-picker').click();
       }
     }
 
-    document.querySelectorAll('[data-md]').forEach((btn) => {
-      btn.addEventListener('click', () => applyMdAction(btn.dataset.md));
+    document.querySelector('.md-tools').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-md]');
+      if (btn) applyMdAction(btn.dataset.md);
     });
 
     $('img-picker').addEventListener('change', async (e) => {
       const file = e.target.files?.[0];
-      if (file) {
-        try { await uploadImageFile(file); } catch (err) { toast(err.message); }
-      }
+      if (file) await uploadSafely(file);
       e.target.value = '';
     });
 
-    $('f-body').addEventListener('paste', async (e) => {
-      const items = e.clipboardData?.items;
-      if (!items) return;
-      for (const item of items) {
-        if (item.type.startsWith('image/')) {
-          e.preventDefault();
-          const file = item.getAsFile();
-          if (file) {
-            try { await uploadImageFile(file); } catch (err) { toast(err.message); }
-          }
-          return;
-        }
-      }
+    $('diagram-picker').addEventListener('change', async (e) => {
+      const file = e.target.files?.[0];
+      if (file) await uploadSafely(file);
+      e.target.value = '';
+    });
+
+    $('f-body').addEventListener('paste', (e) => {
+      const item = [...(e.clipboardData?.items ?? [])].find((i) => i.type.startsWith('image/'));
+      const file = item?.getAsFile();
+      if (!file) return;
+      e.preventDefault();
+      uploadSafely(file);
     });
 
     const bodyWrap = $('body-wrap');
     bodyWrap.addEventListener('dragover', (e) => { e.preventDefault(); bodyWrap.classList.add('drag-over'); });
     bodyWrap.addEventListener('dragleave', () => bodyWrap.classList.remove('drag-over'));
-    bodyWrap.addEventListener('drop', async (e) => {
+    bodyWrap.addEventListener('drop', (e) => {
       e.preventDefault();
       bodyWrap.classList.remove('drag-over');
-      const file = [...(e.dataTransfer?.files || [])].find((f) => f.type.startsWith('image/'));
-      if (file) {
-        try { await uploadImageFile(file); } catch (err) { toast(err.message); }
-      }
+      const file = [...(e.dataTransfer?.files || [])].find(
+        (f) => f.type.startsWith('image/') || /\.drawio(\.svg)?$/i.test(f.name || ''),
+      );
+      if (file) uploadSafely(file);
     });
 
     $('f-body').addEventListener('keydown', (e) => {
       const mod = e.metaKey || e.ctrlKey;
       const key = e.key.toLowerCase();
-      if (mod && key === 'b') { e.preventDefault(); applyMdAction('bold'); return; }
-      if (mod && key === 'i') { e.preventDefault(); applyMdAction('italic'); return; }
-      if (mod && key === 'k') { e.preventDefault(); applyMdAction('link'); return; }
-      if (mod && (key === 'e' || e.key === '`')) { e.preventDefault(); applyMdAction('code'); return; }
-      if (mod && e.shiftKey && key === 'c') { e.preventDefault(); applyMdAction('codeblock'); return; }
+      const shortcut = mod && (key === 'b' ? 'bold' : key === 'i' ? 'italic' : key === 'k' ? 'link'
+        : key === 'e' || e.key === '`' ? 'code' : e.shiftKey && key === 'c' ? 'codeblock' : null);
+      if (shortcut) { e.preventDefault(); applyMdAction(shortcut); return; }
       if (e.key === 'Tab') {
         e.preventDefault();
-        const ta = $('f-body');
-        if (e.shiftKey) {
-          const val = ta.value;
-          const lineStart = val.lastIndexOf('\n', ta.selectionStart - 1) + 1;
-          const lineEndIdx = val.indexOf('\n', ta.selectionEnd);
-          const lineEnd = lineEndIdx === -1 ? val.length : lineEndIdx;
-          const block = val.slice(lineStart, lineEnd);
-          const outdented = block.split('\n').map((l) => l.replace(/^  /, '')).join('\n');
-          ta.setSelectionRange(lineStart, lineEnd);
-          insertTextUndoable(ta, outdented, 0, outdented.length);
-        } else if (ta.selectionStart !== ta.selectionEnd) {
-          prefixLines(ta, '  ');
-        } else {
-          insertTextUndoable(ta, '  ', 2, 2);
-        }
+        const ta = e.target;
+        if (e.shiftKey) replaceLines(ta, (l) => l.replace(/^ {2}/, ''));
+        else if (ta.selectionStart !== ta.selectionEnd) prefixLines(ta, '  ');
+        else insertTextUndoable(ta, '  ', 2, 2);
       }
     });
 
-    // Track unsaved edits in form
-    ['f-title', 'f-summary', 'f-category', 'f-date', 'f-series', 'f-order', 'f-tags', 'f-body'].forEach((id) => {
-      $(id).addEventListener('input', () => {
-        setDirty(true);
-        if (id === 'f-body') updateStats();
-      });
+    document.querySelector('.editor-scroll').addEventListener('input', (e) => {
+      if (!e.target.matches('input, textarea')) return;
+      setDirty(true);
+      if (e.target.id === 'f-body') updateStats();
     });
 
-    // Event wiring
-    document.querySelectorAll('.lang-tab').forEach((tab) => {
-      tab.addEventListener('click', async () => {
-        if (!state.slug || tab.dataset.lang === state.lang) return;
-        if (state.dirty) await saveActive(true);
-        state.lang = tab.dataset.lang;
-        document.querySelectorAll('.lang-tab').forEach((b) => b.classList.toggle('active', b.dataset.lang === state.lang));
+    // Picking an existing series with an empty order fills in the next number.
+    $('f-series').addEventListener('change', () => {
+      const name = $('f-series').value.trim();
+      if (!name || $('f-order').value.trim()) return;
+      const key = state.lang === 'ko' ? 'seriesKo' : 'seriesEn';
+      const orders = state.posts.filter((p) => p.slug !== state.slug && p[key] === name).map((p) => p.seriesOrder || 0);
+      if (orders.length) { $('f-order').value = Math.max(...orders) + 1; setDirty(true); }
+    });
+
+    // ── Wiring ──
+    document.querySelector('.lang-tabs').addEventListener('click', (e) => {
+      const lang = e.target.closest('[data-lang]')?.dataset.lang;
+      if (!lang || !state.slug || lang === state.lang) return;
+      run(async () => {
+        if (state.dirty && !(await save({ silent: true }))) return;
+        state.lang = lang;
         fillForm();
         updatePreview();
       });
     });
 
-    $('btn-save').addEventListener('click', () => saveActive());
-    $('btn-sync').addEventListener('click', syncOtherLanguage);
-    $('btn-publish').addEventListener('click', () => $('pub-modal').classList.add('open'));
-    $('p-cancel').addEventListener('click', () => $('pub-modal').classList.remove('open'));
-    $('p-confirm').addEventListener('click', publishCurrent);
+    $('btn-save').addEventListener('click', () => run(() => save()));
+    $('btn-sync').addEventListener('click', () => run(syncOtherLanguage));
+    $('btn-publish').addEventListener('click', () => $('pub-dialog').showModal());
+    $('p-confirm').addEventListener('click', () => run(publishCurrent));
+    $('btn-delete').addEventListener('click', openDelete);
+    $('btn-pull').addEventListener('click', () => openPull());
+    $('btn-pull-one').addEventListener('click', () => openPull(state.slug));
     $('btn-reload').addEventListener('click', () => updatePreview(true));
-    $('btn-open-tab').addEventListener('click', () => window.open($('preview-url').textContent, '_blank'));
-
+    $('btn-open-tab').addEventListener('click', () => window.open($('preview-url').textContent, '_blank', 'noopener'));
     $('btn-theme').addEventListener('click', () => {
-      const cur = document.documentElement.dataset.theme;
-      document.documentElement.dataset.theme = cur === 'dark' ? 'light' : 'dark';
+      const root = document.documentElement;
+      root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    });
+    document.addEventListener('click', (e) => {
+      if (e.target.closest('[data-close]')) e.target.closest('dialog')?.close();
     });
 
-    $('btn-new').addEventListener('click', () => $('new-modal').classList.add('open'));
-    $('n-cancel').addEventListener('click', () => $('new-modal').classList.remove('open'));
-    $('n-create').addEventListener('click', async () => {
+    // New post
+    const SLUG_RE = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+    function slugProblem(slug) {
+      if (!slug) return '슬러그를 입력해 주세요.';
+      if (!SLUG_RE.test(slug)) return '영문 소문자, 숫자, 하이픈(-)만 쓸 수 있습니다.';
+      if (state.posts.some((p) => p.slug === slug)) return '이미 사용 중인 슬러그입니다.';
+      return '';
+    }
+    $('btn-new').addEventListener('click', () => {
+      $('new-form').reset();
+      $('n-slug-hint').textContent = '';
+      $('new-dialog').showModal();
+    });
+    $('n-slug').addEventListener('input', (e) => { $('n-slug-hint').textContent = e.target.value ? slugProblem(e.target.value.trim()) : ''; });
+    $('new-form').addEventListener('submit', (e) => {
+      e.preventDefault();
       const slug = $('n-slug').value.trim();
-      const title = $('n-title').value.trim();
-      const category = $('n-category').value.trim() || 'AI Workflow';
+      const problem = slugProblem(slug);
+      if (problem) { $('n-slug-hint').textContent = problem; $('n-slug').focus(); return; }
       const series = $('n-series').value.trim();
-      if (state.posts.some((p) => p.slug === slug)) {
-        toast(`이미 사용 중인 슬러그입니다: ${slug}`);
-        return;
-      }
-      try {
-        await api('/api/post', {
+      const orders = state.posts.filter((p) => series && p.seriesKo === series).map((p) => p.seriesOrder || 0);
+      run(async () => {
+        if (state.dirty && !(await save({ silent: true }))) return;
+        await api('/api/posts', {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ slug, createPair: true, frontmatter: { title, category, series } }),
+          body: { slug, title: $('n-title').value, category: $('n-category').value, series, seriesOrder: orders.length ? Math.max(...orders) + 1 : undefined },
         });
-        $('new-modal').classList.remove('open');
-        $('n-slug').value = '';
-        $('n-title').value = '';
+        $('new-dialog').close();
+        state.lang = 'ko';
         await loadList();
         await selectPost(slug);
         toast('한영 초안 생성 완료');
-      } catch (err) {
-        toast(err.message);
-      }
+      });
     });
 
     window.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
         e.preventDefault();
-        saveActive();
+        run(() => save());
+      } else if (e.key === '/' && !e.target.closest('input, textarea, select, dialog')) {
+        e.preventDefault();
+        $('q').focus();
       }
     });
 
-    loadList().then(() => {
-      if (state.posts.length > 0) selectPost(state.posts[0].slug);
+    window.addEventListener('beforeunload', (e) => {
+      if (state.dirty) e.preventDefault();
     });
+
+    // Files change outside the studio (agents, git, Finder): refresh when the tab regains focus.
+    // Read-only and outside run(), so the click that brought focus back is never swallowed.
+    let refreshing = false;
+    window.addEventListener('focus', async () => {
+      if (refreshing || state.busy || document.querySelector('dialog[open]')) return;
+      refreshing = true;
+      try {
+        await loadList();
+        const slug = state.slug;
+        if (!slug || state.busy) return;
+        if (!state.posts.some((p) => p.slug === slug)) {
+          showEditor(null, `"${slug}" 파일이 스튜디오 밖에서 삭제되었습니다.`);
+          updatePreview();
+          return;
+        }
+        if (state.dirty) return; // the 409 check on save protects these edits
+        const fresh = await api(`/api/post?slug=${encodeURIComponent(slug)}`);
+        const changed = fresh.ko?.hash !== state.pair?.ko?.hash || fresh.en?.hash !== state.pair?.en?.hash;
+        if (changed && slug === state.slug && !state.dirty && !state.busy) {
+          state.pair = fresh;
+          fillForm();
+        }
+      } catch {
+        // Background refresh: the next action reports real errors.
+      } finally {
+        refreshing = false;
+      }
+    });
+
+    run(async () => {
+      await loadList();
+      const first = visiblePosts()[0] ?? state.posts[0];
+      if (first) await selectPost(first.slug);
+      else showEditor(null);
+    });
+    refreshRemote({ fetch: true });
   </script>
 </body>
 </html>

@@ -221,6 +221,11 @@ input:focus:not(:focus-visible) {
     opacity 140ms ease;
 }
 
+/* Blog opened with filters in the URL: wait for the controller instead of flashing the unfiltered list */
+[data-post-explorer][data-pending] :is([data-cat-bar], [data-explorer-results], [data-explorer-pagination]) {
+  visibility: hidden;
+}
+
 [data-row-wrap="flat"] .row-highlight {
   left: 0;
   right: 0;
@@ -630,21 +635,78 @@ input:focus:not(:focus-visible) {
   border-left-color: var(--c-fg);
 }
 
-.mermaid-diagram {
-  max-width: 100%;
+.article-prose .diagram-card {
   margin: 1.75rem 0;
-  padding: 1.25rem;
   border-radius: 0.875rem;
   border: 1px solid var(--c-border);
   background: var(--c-solid);
-  overflow-x: auto;
-  display: flex;
-  justify-content: center;
+  overflow: hidden;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
 }
 
-.mermaid-diagram svg {
+.article-prose .diagram-canvas {
+  background: #ffffff;
+  padding: 1.25rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+@media (max-width: 640px) {
+  .article-prose .diagram-canvas {
+    padding: 0.75rem;
+  }
+}
+
+.article-prose .diagram-canvas img {
+  display: block;
+  width: auto;
   max-width: 100%;
   height: auto;
+  border: 0;
+  border-radius: 0;
+  cursor: zoom-in;
+}
+
+.article-prose .diagram-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.5rem 0.875rem;
+  background: var(--c-subtle);
+  border-top: 1px solid var(--c-border);
+}
+
+.article-prose .diagram-caption {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--c-muted);
+  min-width: 0;
+}
+
+.article-prose .diagram-download {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: "JetBrains Mono", "SF Mono", ui-monospace, monospace;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--c-muted);
+  background: var(--c-solid);
+  border: 1px solid var(--c-border);
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.6rem;
+  text-decoration: none;
+}
+
+.article-prose .diagram-download:hover {
+  color: var(--c-fg);
+  border-color: var(--c-border-hi);
+  background: var(--c-card-hover);
+  text-decoration: none;
 }
 
 @keyframes popoverIn {

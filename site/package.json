@@ -16,9 +16,9 @@
     "astro": "^5.7.0",
     "astro-expressive-code": "^0.41.0",
     "katex": "^0.16.21",
-    "mermaid": "^11.6.0",
     "rehype-katex": "^7.0.1",
     "remark-math": "^6.0.0",
+    "sharp": "^0.34.5",
     "tailwindcss": "^4.1.0"
   }
 }

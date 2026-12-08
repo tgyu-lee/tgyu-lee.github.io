@@ -3,6 +3,8 @@
  * Zero-dependency accessible Image Lightbox for article images.
  * Collects every image inside [data-article-body], displays its <figcaption> or alt text,
  * and supports prev/next buttons, ArrowLeft/ArrowRight/Escape keys, and mobile swipe.
+ * Shows the already-loaded WebP instantly, then swaps in the original (data-full-src)
+ * once it arrives, so "save image" and the download button always give the original file.
  */
 ---
 
@@ -16,22 +18,35 @@
 >
   <div data-lb-backdrop class="absolute inset-0 bg-black/84 backdrop-blur-md"></div>
 
-  <!-- Top bar: counter + close -->
+  <!-- Top bar: counter + download original + close -->
   <div class="fixed top-4 left-4 right-4 z-20 flex items-center justify-between pointer-events-none">
     <span
       data-lb-counter
       class="pointer-events-auto font-mono-ui text-xs tnum px-2.5 py-1 rounded-full bg-white/10 text-white/85 border border-white/15 backdrop-blur-md"
     ></span>
-    <button
-      type="button"
-      data-lb-close
-      aria-label="Close image viewer"
-      class="tactile pointer-events-auto h-9 w-9 rounded-full inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md cursor-pointer"
-    >
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M18 6 6 18M6 6l12 12" />
-      </svg>
-    </button>
+    <div class="pointer-events-auto flex items-center gap-2">
+      <a
+        data-lb-download
+        download
+        href=""
+        aria-label="Download original image"
+        class="tactile h-9 w-9 rounded-full inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md cursor-pointer"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 4v11m-5-5 5 5 5-5M5 20h14" />
+        </svg>
+      </a>
+      <button
+        type="button"
+        data-lb-close
+        aria-label="Close image viewer"
+        class="tactile h-9 w-9 rounded-full inline-flex items-center justify-center bg-white/10 hover:bg-white/20 text-white border border-white/15 backdrop-blur-md cursor-pointer"
+      >
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+    </div>
   </div>
 
   <!-- Prev button -->
@@ -76,6 +91,7 @@
 <script>
   interface LightboxItem {
     src: string;
+    fullSrc: string;
     alt: string;
     caption: string;
     trigger: HTMLImageElement;
@@ -90,20 +106,26 @@
     const captionEl = modal.querySelector<HTMLElement>('[data-lb-caption]');
     const counterEl = modal.querySelector<HTMLElement>('[data-lb-counter]');
     const closeBtn = modal.querySelector<HTMLButtonElement>('[data-lb-close]');
+    const downloadLink = modal.querySelector<HTMLAnchorElement>('[data-lb-download]');
     const prevBtn = modal.querySelector<HTMLButtonElement>('[data-lb-prev]');
     const nextBtn = modal.querySelector<HTMLButtonElement>('[data-lb-next]');
     const backdrop = modal.querySelector<HTMLElement>('[data-lb-backdrop]');
-    if (!imgEl || !captionEl || !counterEl || !closeBtn || !prevBtn || !nextBtn || !backdrop) return;
+    if (!imgEl || !captionEl || !counterEl || !closeBtn || !downloadLink || !prevBtn || !nextBtn || !backdrop) return;
 
     const images = Array.from(body.querySelectorAll<HTMLImageElement>('img'));
     if (images.length === 0) return;
 
     const items: LightboxItem[] = images.map((img) => {
       const fig = img.closest('figure');
-      const figCaption = fig?.querySelector('figcaption')?.textContent?.trim() ?? '';
+      const figCaption =
+        fig?.querySelector('[data-diagram-caption]')?.textContent?.trim() ??
+        fig?.querySelector('figcaption')?.textContent?.trim() ??
+        '';
       const alt = img.getAttribute('alt')?.trim() ?? '';
+      const src = img.currentSrc || img.src;
       return {
-        src: img.currentSrc || img.src,
+        src,
+        fullSrc: img.dataset.fullSrc || src,
         alt,
         caption: figCaption || alt,
         trigger: img,
@@ -117,6 +139,14 @@
     const render = () => {
       const item = items[currentIndex];
       imgEl.src = item.src;
+      downloadLink.href = item.fullSrc;
+      if (item.fullSrc !== item.src) {
+        const full = new Image();
+        full.onload = () => {
+          if (isOpen && items[currentIndex] === item) imgEl.src = item.fullSrc;
+        };
+        full.src = item.fullSrc;
+      }
       imgEl.alt = item.alt;
       captionEl.textContent = item.caption;
       captionEl.classList.toggle('hidden', !item.caption);

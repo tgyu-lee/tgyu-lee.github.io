@@ -3,10 +3,14 @@
 ## Purpose
 Bilingual (KO / EN) technical blog & automated publishing pipeline deployed to `https://tgyu-lee.github.io/` via GitHub Pages.
 
+작업 전에 `INTENT.md` (요구, 결정, 하지 않을 것, 함정) 를 읽는다.
+
 ## Directory Structure
 ```text
 tgyu-lee-tech-blog/
 ├── AGENTS.md                        # Workspace architecture & rules (keep up to date)
+├── INTENT.md                        # Requirements, decisions, non-goals, pitfalls
+├── Brewfile                         # Local macOS tooling (drawio cask for .drawio.svg pre-render)
 ├── .gitignore                       # Ignores temp/*, node_modules, dist, .astro
 ├── .github/workflows/deploy.yml     # Validates posts, builds site/, deploys to GitHub Pages
 ├── site/                            # Astro 5 static web application (Optic Glass UI)
@@ -26,13 +30,15 @@ tgyu-lee-tech-blog/
 │       │   ├── command-palette/     # ⌘K keyboard search & quick actions
 │       │   ├── topic-treemap/       # Desktop-only scalable proportional treemap + downward tooltip
 │       │   ├── series-strip/        # Optional collapsible series grid
-│       │   ├── post-explorer/       # Home Latest 5 + Blog paginated/filterable explorer + custom Optic Glass sort popover
+│       │   ├── post-explorer/       # Home Latest 5 + Blog explorer; render.ts templates shared by SSR first paint & controller
 │       │   ├── home-page/           # Home page composition
 │       │   ├── blog-page/           # Blog page composition
 │       │   ├── about-page/          # About page composition
 │       │   ├── post-toc/            # Auto-generated 2-depth TOC (desktop sticky rail + mobile collapsible)
-│       │   ├── image-lightbox/      # Click-to-zoom article image viewer with captions & keyboard/swipe nav
-│       │   └── post-reader/         # Pretendard prose, 한국어|English toggle, lazy Mermaid
+│       │   ├── image-lightbox/      # Click-to-zoom article image viewer (original PNG + download), keyboard/swipe nav
+│       │   ├── article-images/      # WebP q90 copies (build + dev middleware) & auto width/height for /images/*
+│       │   ├── article-diagrams/    # Auto-frame *.drawio.svg with responsive ratio, light canvas & .drawio download
+│       │   └── post-reader/         # Pretendard prose, 한국어|English toggle
 │       ├── layouts/
 │       │   └── BaseLayout.astro
 │       ├── pages/                   # / (KO default), /blog, /about, /posts/[slug], /en/*
@@ -45,8 +51,12 @@ tgyu-lee-tech-blog/
 │       ├── scaffold-post/           # Generate paired KO + EN post templates
 │       ├── validate-post/           # Validate frontmatter, KO/EN parity, required category
 │       ├── translate-post/          # KO <-> EN sync via Gemini API Free Tier (gemini-4-hydrogen, HIGH)
-│       ├── publish-post/            # Publish gate (draft=false -> validate -> build -> push)
-│       └── local-studio/            # Local-only web editor + Astro live preview (127.0.0.1:4322)
+│       ├── diagram-tool/            # Draw.io (.drawio -> .drawio.svg) pre-renderer & overlap/collision validator
+│       ├── translate-diagram/       # KO <-> EN .drawio.svg label translation + official Draw.io re-export
+│       ├── publish-post/            # Publish gate (draft=false -> validate -> build -> push that post onto origin/main) & unpublish
+│       ├── git-io/                  # git runner + publishToRemote (commit on top of origin/main via temp index, no force)
+│       ├── remote-sync/             # Pull chosen posts from origin/main (3-way per file, stage, backups)
+│       └── local-studio/            # Local-only editor: explorer, delete, pull, Astro live preview (127.0.0.1:4322)
 └── temp/                            # Scratch files, drafts, debug output (gitignored)
 ```
 

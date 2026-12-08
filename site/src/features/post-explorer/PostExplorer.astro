@@ -2,6 +2,15 @@
 import { getCopy, localePath, type Lang } from '@features/i18n';
 import { ICONS } from '@features/icons';
 import type { CategoryStat, PostSummary } from '@features/posts';
+import {
+  CATEGORY_CAP_DESKTOP,
+  computePage,
+  initialState,
+  renderCategoryBar,
+  renderPagination,
+  renderResults,
+  type ExplorerConfig,
+} from './render';
 
 interface Props {
   lang: Lang;
@@ -14,7 +23,7 @@ const { lang, mode, posts, categories = [] } = Astro.props;
 const copy = getCopy(lang);
 const instanceId = `explorer-${mode}`;
 
-const config = {
+const config: ExplorerConfig = {
   lang,
   mode,
   blogUrl: localePath(lang, 'blog/'),
@@ -33,6 +42,11 @@ const config = {
     nextPage: copy.nextPage,
   },
 };
+
+// First paint = the default state, rendered with the same templates the controller uses.
+const firstState = initialState(mode);
+const firstPage = computePage(config, firstState);
+const firstPagination = renderPagination(config, firstPage);
 ---
 
 <section id={instanceId} data-post-explorer class="space-y-4">
@@ -163,22 +177,40 @@ const config = {
 
         <!-- Row 2 (Blog mode ONLY): Frameless Collapsible Category Filter — ONLY active chip gets Optic Glass -->
         {mode === 'blog' && categories.length > 0 && (
-          <div data-cat-bar class="flex flex-wrap items-center gap-1.5 pt-0.5" />
+          <div
+            data-cat-bar
+            class="flex flex-wrap items-center gap-1.5 pt-0.5"
+            set:html={renderCategoryBar(config, firstState, CATEGORY_CAP_DESKTOP)}
+          />
         )}
       </div>
 
       <!-- Results Mount -->
-      <div data-explorer-results />
+      <div data-explorer-results set:html={renderResults(config, firstState, firstPage.visible)} />
 
       <!-- Pagination Mount (Blog mode ONLY) -->
       {mode === 'blog' && (
-        <nav data-explorer-pagination aria-label="Pagination" class="hidden pt-3 items-center justify-center gap-1.5 font-mono-ui text-xs" />
+        <nav
+          data-explorer-pagination
+          aria-label="Pagination"
+          class:list={['pt-3 items-center justify-center gap-1.5 font-mono-ui text-xs', firstPagination ? 'flex' : 'hidden']}
+          set:html={firstPagination}
+        />
       )}
     </>
   )}
 
   <script type="application/json" data-explorer-config set:html={JSON.stringify(config)} />
 </section>
+
+{mode === 'blog' && (
+  <script is:inline define:vars={{ instanceId }}>
+    // Filtered links (?category=, ?series=, ?q=): hide the default first paint until the controller re-renders.
+    if (/[?&](q|category|series)=/.test(location.search)) {
+      document.getElementById(instanceId).dataset.pending = '';
+    }
+  </script>
+)}
 
 <script>
   import { mountPostExplorer } from './controller';

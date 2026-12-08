@@ -5,6 +5,9 @@ import expressiveCode from 'astro-expressive-code';
 import tailwindcss from '@tailwindcss/vite';
 import remarkMath from 'remark-math';
 import rehypeKatex from 'rehype-katex';
+import { articleImages, rehypeArticleImages } from './src/features/article-images';
+import { rehypeArticleDiagrams } from './src/features/article-diagrams';
+import { remarkHasMath } from './src/features/post-reader/remark-has-math';
 
 export default defineConfig({
   site: 'https://tgyu-lee.github.io',
@@ -31,15 +34,13 @@ export default defineConfig({
     }),
     mdx(),
     sitemap(),
+    articleImages(),
   ],
   markdown: {
-    remarkPlugins: [remarkMath],
-    rehypePlugins: [rehypeKatex],
+    remarkPlugins: [remarkMath, remarkHasMath],
+    rehypePlugins: [rehypeKatex, rehypeArticleImages, rehypeArticleDiagrams],
   },
   vite: {
     plugins: [tailwindcss()],
-    optimizeDeps: {
-      include: ['mermaid'],
-    },
   },
 });

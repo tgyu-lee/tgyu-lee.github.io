@@ -4,6 +4,7 @@ import { getCopy, type Lang } from '@features/i18n';
 import type { PostSummary } from '@features/posts';
 import Header from '@features/header/Header.astro';
 import CommandPalette from '@features/command-palette/CommandPalette.astro';
+import { version as katexVersion } from 'katex/package.json';
 
 interface Props {
   lang: Lang;
@@ -68,7 +69,7 @@ const pageDesc = description ?? copy.siteDescription;
     {includeKatex && (
       <link
         rel="stylesheet"
-        href="https://cdn.jsdelivr.net/npm/katex@0.16.21/dist/katex.min.css"
+        href={`https://cdn.jsdelivr.net/npm/katex@${katexVersion}/dist/katex.min.css`}
         crossorigin="anonymous"
       />
     )}

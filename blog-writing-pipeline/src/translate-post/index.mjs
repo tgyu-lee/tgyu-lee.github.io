@@ -4,12 +4,15 @@
  * Gemini API Free Tier (gemini-4-hydrogen, thinkingLevel: HIGH).
  */
 import fs from 'node:fs';
-import { readPostPair, writePost } from '../post-io/index.mjs';
+import path from 'node:path';
+import { knownSeriesName, readPostPair, SITE_DIR, writePost } from '../post-io/index.mjs';
+import { counterpartDiagramUrl, translateDiagram } from '../translate-diagram/index.mjs';
 
 const DEFAULT_KEY_PATH = '/Users/taegyu/Workspace/gemini_api_key(free_tier).txt';
 export const GEMINI_MODEL = 'gemini-4-hydrogen';
+const DIAGRAM_REF_RE = /\/images\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.drawio\.svg/gi;
 
-function loadGeminiApiKey() {
+export function loadGeminiApiKey() {
   const fromEnv = process.env.GEMINI_API_KEY?.trim();
   if (fromEnv) return fromEnv;
 
@@ -31,8 +34,8 @@ export async function translatePostData({ sourceLang, targetLang, frontmatter, b
   const systemPrompt = [
     `You are a senior software engineer translating a personal technical blog post from ${sourceLang.toUpperCase()} to ${targetName}.`,
     'Rules:',
-    '- Preserve all Markdown structure, headings, lists, tables, code fences, Mermaid diagrams, KaTeX math, links, and image paths verbatim.',
-    '- Translate Mermaid node labels only when they are prose labels; never break Mermaid syntax or code identifiers.',
+    '- Preserve all Markdown structure, headings, lists, tables, code fences, KaTeX math, links, and image paths verbatim (including /images/.../*.drawio.svg paths).',
+    '- Translate Markdown image alt/caption text naturally into the target language, while keeping file paths unchanged.',
     '- Write like a real developer sharing firsthand experience — crisp, natural, readable, zero AI-slop clichés.',
     '- Avoid LLM punctuation crutches like overusing em-dashes (—); prefer crisp standalone sentences, commas, or parentheses.',
     '- Return strictly a JSON object with keys: "title", "summary", "series" (empty string if input series is empty), and "body".',
@@ -110,8 +113,33 @@ export async function syncPostLanguage(slug, sourceLang) {
     body: source.body,
   });
 
-  const writtenPath = writePost(targetLang, slug, translated.frontmatter, translated.body);
-  return { targetLang, writtenPath, ...translated };
+  // A series that already exists keeps its established name in the other language,
+  // so one series never splits into two on the site.
+  const known = knownSeriesName(source.frontmatter.series, sourceLang, targetLang, slug);
+  if (known) translated.frontmatter.series = known;
+
+  // Translate any referenced Draw.io diagrams (.drawio.svg) and rewrite links to target language files.
+  const diagramRefs = [...new Set(source.body.match(DIAGRAM_REF_RE) ?? [])];
+  const translatedDiagrams = [];
+  for (const srcUrl of diagramRefs) {
+    const srcAbs = path.join(SITE_DIR, 'public', srcUrl.slice(1));
+    if (!fs.existsSync(srcAbs)) continue;
+    const dstUrl = counterpartDiagramUrl(srcUrl, sourceLang, targetLang);
+    if (dstUrl !== srcUrl) {
+      const dstAbs = path.join(SITE_DIR, 'public', dstUrl.slice(1));
+      const res = await translateDiagram({
+        sourcePath: srcAbs,
+        targetPath: dstAbs,
+        sourceLang,
+        targetLang,
+      });
+      translated.body = translated.body.replaceAll(srcUrl, dstUrl);
+      translatedDiagrams.push({ srcUrl, dstUrl, warnings: res.validation.warnings });
+    }
+  }
+
+  const { filePath: writtenPath } = writePost(targetLang, slug, translated.frontmatter, translated.body);
+  return { targetLang, writtenPath, translatedDiagrams, ...translated };
 }
 
 // CLI entrypoint

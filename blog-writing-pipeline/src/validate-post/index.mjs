@@ -55,6 +55,7 @@ function parseFrontmatter(content) {
 
 const errors = [];
 const publishedByLang = { ko: new Set(), en: new Set() };
+const publishedSeries = { ko: new Map(), en: new Map() }; // slug -> series name
 let totalChecked = 0;
 
 for (const lang of ['ko', 'en']) {
@@ -91,6 +92,7 @@ for (const lang of ['ko', 'en']) {
 
     if (fm.draft !== 'true') {
       publishedByLang[lang].add(slug);
+      if (fm.series) publishedSeries[lang].set(slug, fm.series);
     }
   }
 }
@@ -103,6 +105,23 @@ for (const slug of publishedByLang.ko) {
 for (const slug of publishedByLang.en) {
   if (!publishedByLang.ko.has(slug)) {
     errors.push(`Bilingual parity mismatch: published en/${slug} has no matching published ko/${slug}`);
+  }
+}
+
+// One series name must map to exactly one name in the other language, or the site splits the series.
+for (const [from, to] of [['ko', 'en'], ['en', 'ko']]) {
+  const counterparts = new Map();
+  for (const [slug, name] of publishedSeries[from]) {
+    const other = publishedSeries[to].get(slug);
+    if (!other) continue;
+    if (!counterparts.has(name)) counterparts.set(name, new Map());
+    counterparts.get(name).set(other, slug);
+  }
+  for (const [name, others] of counterparts) {
+    if (others.size > 1) {
+      const detail = [...others].map(([other, slug]) => `"${other}" (${slug})`).join(', ');
+      errors.push(`Series name mismatch: ${from} "${name}" is paired with different ${to} names: ${detail}`);
+    }
   }
 }
 
