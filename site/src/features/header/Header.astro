@@ -75,7 +75,7 @@ const enHref = lang === 'en' ? Astro.url.pathname : (altLangHref ?? swapLocaleIn
       </button>
 
       <div
-        class="relative inline-flex items-center p-[2.5px] rounded-full border c-border c-subtle font-mono-ui text-[11px] shrink-0"
+        class="relative inline-flex items-center p-[2.5px] rounded-full border c-border c-subtle text-[11px] tracking-[0.02em] shrink-0"
         data-glide-group
         aria-label="Language"
       >
@@ -85,7 +85,7 @@ const enHref = lang === 'en' ? Astro.url.pathname : (altLangHref ?? swapLocaleIn
           data-active={lang === 'ko' ? 'true' : 'false'}
           aria-current={lang === 'ko' ? 'true' : undefined}
           class:list={[
-            'tactile relative z-10 px-2 py-0.5 rounded-full leading-tight whitespace-nowrap',
+            'tactile relative z-10 w-8 py-0.5 rounded-full text-center leading-tight whitespace-nowrap',
             lang === 'ko' ? 'c-fg font-semibold' : 'c-muted hover:c-fg',
           ]}
         >
@@ -96,7 +96,7 @@ const enHref = lang === 'en' ? Astro.url.pathname : (altLangHref ?? swapLocaleIn
           data-active={lang === 'en' ? 'true' : 'false'}
           aria-current={lang === 'en' ? 'true' : undefined}
           class:list={[
-            'tactile relative z-10 px-2 py-0.5 rounded-full leading-tight whitespace-nowrap',
+            'tactile relative z-10 w-8 py-0.5 rounded-full text-center leading-tight whitespace-nowrap',
             lang === 'en' ? 'c-fg font-semibold' : 'c-muted hover:c-fg',
           ]}
         >
