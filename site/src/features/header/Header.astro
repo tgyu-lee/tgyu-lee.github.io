@@ -71,7 +71,9 @@ const enHref = lang === 'en' ? Astro.url.pathname : (altLangHref ?? swapLocaleIn
         aria-label="Open command search"
       >
         <span class="inline-flex items-center justify-center" set:html={ICONS.search} />
-        <kbd class="font-mono-ui text-[11px] leading-none opacity-75">⌘K</kbd>
+        <kbd class="font-mono-ui text-[11px] leading-none opacity-75">
+          <span class="kbd-mac">⌘K</span><span class="kbd-other">Ctrl K</span>
+        </kbd>
       </button>
 
       <div

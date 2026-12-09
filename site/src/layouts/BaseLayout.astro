@@ -39,7 +39,7 @@ const pageDesc = description ?? copy.siteDescription;
     <meta name="description" content={pageDesc} />
     <title>{pageTitle}</title>
 
-    <!-- FOUC-free theme initialization before first paint -->
+    <!-- FOUC-free theme & OS shortcut initialization before first paint -->
     <script is:inline>
       (() => {
         try {
@@ -50,6 +50,8 @@ const pageDesc = description ?? copy.siteDescription;
         } catch {
           document.documentElement.dataset.theme = 'light';
         }
+        const plat = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent || '';
+        document.documentElement.dataset.os = /Mac|iPhone|iPad|iPod/i.test(plat) ? 'mac' : 'other';
       })();
     </script>
 

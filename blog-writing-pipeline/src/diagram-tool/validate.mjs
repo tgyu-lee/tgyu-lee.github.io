@@ -262,9 +262,17 @@ export function validateDiagram(filePath, options = {}) {
     }
   }
 
-  // 2. Edge-to-obstacle collision & edge-to-edge crossing checks
+  // 2. Edge integrity, edge-to-obstacle collision & edge-to-edge crossing checks
   const edgePolylines = [];
   for (const edge of edges) {
+    if (edge.source && !cells.has(edge.source)) {
+      errors.push(`Dangling edge: edge ${edge.id} references missing source cell "${edge.source}".`);
+      continue;
+    }
+    if (edge.target && !cells.has(edge.target)) {
+      errors.push(`Dangling edge: edge ${edge.id} references missing target cell "${edge.target}".`);
+      continue;
+    }
     const pts = buildEdgePolyline(edge, vertexMap);
     if (pts.length < 2) continue;
     edgePolylines.push({ edge, pts });
@@ -311,7 +319,52 @@ export function validateDiagram(filePath, options = {}) {
     }
   }
 
-  // 3. Text overflow estimation
+  // 3. Container boundary clipping check (children must stay inside parent container)
+  for (const container of containers) {
+    for (const childId of container.children) {
+      const child = vertexMap.get(childId);
+      if (!child?.box || child.isEdgeLabel) continue;
+      if (child.style.shape === 'image' && child.style.connectable === '0') continue;
+      const c = child.box;
+      const p = container.box;
+      if (c.x < p.x - 1 || c.y < p.y - 1 || c.x + c.width > p.x + p.width + 1 || c.y + c.height > p.y + p.height + 1) {
+        errors.push(
+          `Container overflow: "${summarizeLabel(child.value, child.id)}" (${child.id}) extends outside parent container "${summarizeLabel(container.value, container.id)}" (${container.id}).`,
+        );
+      }
+    }
+  }
+
+  // 4. Sibling alignment jitter check (flags 1..10px unintentional misalignment on same row/col)
+  const contentCards = leafVertices.filter((v) => !(v.style.shape === 'image' && v.style.connectable === '0'));
+  for (let i = 0; i < contentCards.length; i++) {
+    for (let j = i + 1; j < contentCards.length; j++) {
+      const a = contentCards[i];
+      const b = contentCards[j];
+      if (a.parent !== b.parent) continue;
+      const aCy = a.box.y + a.box.height / 2;
+      const bCy = b.box.y + b.box.height / 2;
+      const aCx = a.box.x + a.box.width / 2;
+      const bCx = b.box.x + b.box.width / 2;
+      const dy = Math.abs(aCy - bCy);
+      const dx = Math.abs(aCx - bCx);
+      const horizOverlap = Math.min(a.box.x + a.box.width, b.box.x + b.box.width) - Math.max(a.box.x, b.box.x);
+      const vertOverlap = Math.min(a.box.y + a.box.height, b.box.y + b.box.height) - Math.max(a.box.y, b.box.y);
+
+      if (horizOverlap < 0 && dy >= 2 && dy <= 10) {
+        warnings.push(
+          `Row alignment jitter (${Math.round(dy)}px): "${summarizeLabel(a.value, a.id)}" and "${summarizeLabel(b.value, b.id)}" are nearly on the same row.`,
+        );
+      }
+      if (vertOverlap < 0 && dx >= 2 && dx <= 10) {
+        warnings.push(
+          `Column alignment jitter (${Math.round(dx)}px): "${summarizeLabel(a.value, a.id)}" and "${summarizeLabel(b.value, b.id)}" are nearly on the same column.`,
+        );
+      }
+    }
+  }
+
+  // 5. Text overflow estimation
   for (const node of leafVertices) {
     if (!node.value) continue;
     // Skip SVG/icon-only nodes whose label sits below the shape (verticalLabelPosition=bottom)

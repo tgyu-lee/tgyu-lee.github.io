@@ -1,10 +1,13 @@
+import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { resolveLucideIcons } from './icons.mjs';
 import { extractMxfile, parseGraph } from './mxfile.mjs';
 import { captureDiagramPng, findDrawioBin, renderDrawio } from './render.mjs';
 import { validateDiagram } from './validate.mjs';
 
-export { extractMxfile, parseGraph, validateDiagram, findDrawioBin, renderDrawio, captureDiagramPng };
+export { extractMxfile, parseGraph, validateDiagram, findDrawioBin, renderDrawio, captureDiagramPng, resolveLucideIcons };
 
 function printValidation(filePath, result) {
   const status = result.ok ? 'PASS' : 'FAIL';
@@ -20,7 +23,7 @@ function printValidation(filePath, result) {
   }
 }
 
-function main() {
+async function main() {
   const [, , cmd, ...rest] = process.argv;
   if (!cmd || cmd === '--help' || cmd === '-h') {
     console.log(`Usage:
@@ -77,10 +80,25 @@ function main() {
       }
     }
 
-    const rendered = renderDrawio(inputPath, outputPath, { border, transparent });
-    console.log(
-      `[diagram-tool] Rendered ${outputArg} (${rendered.bytes} bytes, ${rendered.dims?.width ?? '?'}x${rendered.dims?.height ?? '?'})`,
-    );
+    let renderSource = inputPath;
+    let tmpDir = null;
+    try {
+      const rawXml = fs.readFileSync(inputPath, 'utf8');
+      const resolved = await resolveLucideIcons(rawXml);
+      if (resolved.resolvedCount > 0) {
+        tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'diagram-icons-'));
+        renderSource = path.join(tmpDir, path.basename(inputPath));
+        fs.writeFileSync(renderSource, resolved.xml, 'utf8');
+        console.log(`[diagram-tool] Embedded ${resolved.resolvedCount} Lucide icon(s): ${resolved.icons.join(', ')}`);
+      }
+
+      const rendered = renderDrawio(renderSource, outputPath, { border, transparent });
+      console.log(
+        `[diagram-tool] Rendered ${outputArg} (${rendered.bytes} bytes, ${rendered.dims?.width ?? '?'}x${rendered.dims?.height ?? '?'})`,
+      );
+    } finally {
+      if (tmpDir) fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
 
     if (!skipValidate) {
       const postCheck = validateDiagram(outputPath);
@@ -109,5 +127,8 @@ function main() {
 
 const isEntrypoint = process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
 if (isEntrypoint) {
-  main();
+  main().catch((err) => {
+    console.error(`[diagram-tool] ${err.message}`);
+    process.exit(1);
+  });
 }

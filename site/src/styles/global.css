@@ -148,6 +148,18 @@ body {
   font-family: "JetBrains Mono", "SF Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
+.kbd-other {
+  display: none;
+}
+
+:root[data-os="other"] .kbd-mac {
+  display: none;
+}
+
+:root[data-os="other"] .kbd-other {
+  display: inline;
+}
+
 .tnum {
   font-variant-numeric: tabular-nums;
 }

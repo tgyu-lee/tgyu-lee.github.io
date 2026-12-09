@@ -1298,6 +1298,17 @@
       }
     });
 
+    // Adapt macOS ⌘ labels to Ctrl+ on Windows/Linux
+    if (!/Mac|iPhone|iPad|iPod/i.test(navigator.userAgentData?.platform || navigator.platform || navigator.userAgent)) {
+      const saveKbd = $('btn-save')?.querySelector('.mono');
+      if (saveKbd) saveKbd.textContent = 'Ctrl+S';
+      document.querySelectorAll('[title*="⌘"]').forEach((el) => {
+        el.title = el.title.replaceAll('⌘⇧', 'Ctrl+Shift+').replaceAll('⌘', 'Ctrl+');
+      });
+      const bodyEl = $('f-body');
+      if (bodyEl?.placeholder) bodyEl.placeholder = bodyEl.placeholder.replaceAll('⌘', 'Ctrl+');
+    }
+
     run(async () => {
       await loadList();
       const first = visiblePosts()[0] ?? state.posts[0];
