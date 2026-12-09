@@ -5,27 +5,14 @@
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { loadGeminiApiKey } from '../config/index.mjs';
 import { knownSeriesName, readPostPair, SITE_DIR, writePost } from '../post-io/index.mjs';
 import { counterpartDiagramUrl, translateDiagram } from '../translate-diagram/index.mjs';
 
-const DEFAULT_KEY_PATH = '/Users/taegyu/Workspace/gemini_api_key(free_tier).txt';
 export const GEMINI_MODEL = 'gemini-4-hydrogen';
 const DIAGRAM_REF_RE = /\/images\/(?:[A-Za-z0-9._-]+\/)*[A-Za-z0-9._-]+\.drawio\.svg/gi;
 
-export function loadGeminiApiKey() {
-  const fromEnv = process.env.GEMINI_API_KEY?.trim();
-  if (fromEnv) return fromEnv;
-
-  const keyPath = process.env.GEMINI_API_KEY_FILE?.trim() || DEFAULT_KEY_PATH;
-  if (!fs.existsSync(keyPath)) {
-    throw new Error(`Gemini API key file not found at ${keyPath}`);
-  }
-  const key = fs.readFileSync(keyPath, 'utf8').trim();
-  if (!key) {
-    throw new Error(`Gemini API key file is empty: ${keyPath}`);
-  }
-  return key;
-}
+export { loadGeminiApiKey };
 
 export async function translatePostData({ sourceLang, targetLang, frontmatter, body }) {
   const apiKey = loadGeminiApiKey();

@@ -3,13 +3,15 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { promisify } from 'node:util';
+import { loadBlogConfig } from '../config/index.mjs';
 import { REPO_ROOT } from '../post-io/index.mjs';
 
 const execFileAsync = promisify(execFile);
+const { git: gitCfg } = loadBlogConfig();
 
-export const REMOTE = 'origin';
-export const BRANCH = 'main';
-export const REMOTE_REF = `${REMOTE}/${BRANCH}`;
+export const REMOTE = gitCfg.remote;
+export const BRANCH = gitCfg.branch;
+export const REMOTE_REF = gitCfg.ref;
 
 /** Runs git in the repo without ever prompting for credentials. Returns stdout. */
 export async function git(args, { encoding = 'utf8', env = {} } = {}) {

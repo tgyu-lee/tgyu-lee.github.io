@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>__SITE_NAME__ · Local Studio</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="/assets/studio.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span id="brand-name">__SITE_NAME__</span>
+      <span class="badge mono">LOCAL STUDIO</span>
+      <span id="status-slug" class="mono" style="font-size:11.5px; color:var(--faint); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span>
+    </div>
+    <div class="actions">
+      <button id="btn-pull" class="btn" title="__GIT_REF__ 에서 글 가져오기">원격에서 가져오기</button>
+      <button id="btn-save" class="btn" disabled>저장 <span class="mono" style="opacity:.6">⌘S</span></button>
+      <button id="btn-sync" class="btn" disabled>
+        <span id="sync-label">다른 언어 동기화</span>
+        <span id="sync-model" class="model-tag mono"></span>
+      </button>
+      <button id="btn-publish" class="btn btn-primary" disabled>발행</button>
+      <button id="btn-theme" class="btn" aria-label="테마 전환" style="width:32px; padding:0; justify-content:center;">
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32 1.41-1.41"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <aside class="sidebar" aria-label="글 목록">
+      <div class="explorer-head">
+        <div class="explorer-title">
+          <span>글 목록 <span id="list-count" class="mono"></span></span>
+          <button id="btn-new" class="btn btn-sm">+ 새 글</button>
+        </div>
+        <label class="search">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          <input id="q" type="search" placeholder="제목 · slug · 태그 · 연재 검색" aria-label="글 검색" autocomplete="off" spellcheck="false" />
+          <kbd aria-hidden="true">/</kbd>
+        </label>
+        <div id="status-seg" class="seg" role="group" aria-label="상태 필터"></div>
+        <div id="category-chips" class="chips" role="group" aria-label="주제 필터"></div>
+        <div class="explorer-tools">
+          <span id="filter-summary"></span>
+          <select id="sort" aria-label="정렬">
+            <option value="newest">최신순</option>
+            <option value="oldest">오래된순</option>
+            <option value="title">제목순</option>
+            <option value="updated">최근 수정순</option>
+          </select>
+        </div>
+      </div>
+      <div id="post-list" class="post-list"></div>
+    </aside>
+
+    <section class="editor-pane">
+      <div id="editor-empty" class="empty-state">좌측에서 글을 선택하거나 새 글을 만들어 시작하세요.</div>
+      <div id="editor-wrap" hidden style="flex:1; flex-direction:column; min-height:0; display:flex;">
+        <div class="editor-bar">
+          <div class="lang-tabs" role="group" aria-label="언어">
+            <button data-lang="ko" class="lang-tab" aria-pressed="true">한국어</button>
+            <button data-lang="en" class="lang-tab" aria-pressed="false">English</button>
+          </div>
+          <div class="editor-bar-right">
+            <span id="dirty-dot" class="dirty-dot" hidden>● 미저장</span>
+            <span id="draft-pill" class="badge mono">DRAFT</span>
+            <button id="btn-pull-one" class="btn btn-sm" hidden title="이 글의 __GIT_REF__ 버전으로 바꿉니다">원격에서 불러오기</button>
+            <button id="btn-delete" class="btn btn-sm btn-danger">삭제</button>
+          </div>
+        </div>
+        <div class="editor-scroll">
+          <div class="meta-grid">
+            <div class="field full">
+              <label for="f-title">제목</label>
+              <input id="f-title" type="text" />
+            </div>
+            <div class="field full">
+              <label for="f-summary">요약 (한 줄)</label>
+              <input id="f-summary" type="text" />
+            </div>
+            <div class="field">
+              <label for="f-category">주제 (필수 · category)</label>
+              <input id="f-category" type="text" list="dl-category" placeholder="__DEFAULT_CATEGORY__" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="f-date">날짜 (YYYY-MM-DD)</label>
+              <input id="f-date" type="text" class="mono" />
+            </div>
+            <div class="field">
+              <label for="f-series">연재 (선택 · series)</label>
+              <input id="f-series" type="text" list="dl-series" placeholder="비워두면 단편 · 기존 연재 선택" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="f-order">연재 순서 (선택 · seriesOrder)</label>
+              <input id="f-order" type="number" min="1" placeholder="1" class="mono" />
+            </div>
+            <div class="field full">
+              <label for="f-tags">태그 (쉼표로 구분)</label>
+              <input id="f-tags" type="text" placeholder="AI Slop, Skill, Astro" class="mono" />
+            </div>
+          </div>
+          <div id="body-wrap" class="body-wrap">
+            <div class="md-toolbar">
+              <div class="md-tools">
+                <button type="button" class="tb-btn" data-md="h2" title="제목 2 (##)">H2</button>
+                <button type="button" class="tb-btn" data-md="h3" title="제목 3 (###)">H3</button>
+                <span class="tb-sep" aria-hidden="true"></span>
+                <button type="button" class="tb-btn" data-md="bold" title="굵게 (⌘B)"><strong>B</strong></button>
+                <button type="button" class="tb-btn" data-md="italic" title="기울임 (⌘I)"><em>I</em></button>
+                <button type="button" class="tb-btn mono" data-md="code" title="인라인 코드 (⌘E)">`c`</button>
+                <button type="button" class="tb-btn" data-md="link" title="링크 (⌘K)">Link</button>
+                <span class="tb-sep" aria-hidden="true"></span>
+                <button type="button" class="tb-btn mono" data-md="codeblock" title="코드블록 (⌘⇧C)">{ }</button>
+                <button type="button" class="tb-btn" data-md="quote" title="인용문">”</button>
+                <button type="button" class="tb-btn" data-md="image" title="이미지 업로드 (또는 ⌘V 붙여넣기)">Img</button>
+                <button type="button" class="tb-btn" data-md="diagram" title="Draw.io 다이어그램 (.drawio.svg / .drawio) 업로드">Draw.io</button>
+                <button type="button" class="tb-btn" data-md="details" title="접기 드롭다운">접기</button>
+                <button type="button" class="tb-btn" data-md="compare" title="비포/애프터 2열 비교">비교</button>
+              </div>
+              <span id="md-stats" class="md-stats mono"></span>
+            </div>
+            <input id="img-picker" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden />
+            <input id="diagram-picker" type="file" accept=".svg,.drawio,image/svg+xml" hidden />
+            <textarea id="f-body" class="body-area" aria-label="본문" placeholder="본문 마크다운 작성… (⌘B 굵게 · ⌘K 링크 · ⌘V 이미지 붙여넣기)"></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="preview-pane">
+      <div class="preview-bar">
+        <span id="preview-url" class="mono">__ASTRO_ORIGIN__/</span>
+        <div style="display:flex; gap:6px;">
+          <button id="btn-reload" class="btn btn-sm">새로고침</button>
+          <button id="btn-open-tab" class="btn btn-sm">새 탭 ↗</button>
+        </div>
+      </div>
+      <iframe id="preview-frame" class="preview-frame" title="미리보기" src="__ASTRO_ORIGIN__/"></iframe>
+    </section>
+  </div>
+
+  <datalist id="dl-category"></datalist>
+  <datalist id="dl-series"></datalist>
+
+  <!-- New post -->
+  <dialog id="new-dialog">
+    <form id="new-form" class="dialog-body" novalidate>
+      <h2 class="dialog-title">새 글 만들기 (한영 쌍 생성)</h2>
+      <div class="field">
+        <label for="n-slug">슬러그 (영문 kebab-case)</label>
+        <input id="n-slug" type="text" class="mono" placeholder="why-my-web-looks-like-ai-slop" autocomplete="off" spellcheck="false" required />
+        <span id="n-slug-hint" class="hint" aria-live="polite"></span>
+      </div>
+      <div class="field">
+        <label for="n-title">제목 (한국어)</label>
+        <input id="n-title" type="text" placeholder="글 제목을 입력하세요" />
+      </div>
+      <div class="field">
+        <label for="n-category">주제 (필수)</label>
+        <input id="n-category" type="text" list="dl-category" value="__DEFAULT_CATEGORY__" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="n-series">연재명 (선택 · 한국어)</label>
+        <input id="n-series" type="text" list="dl-series-ko" placeholder="비워두면 단편 · 기존 연재 선택" autocomplete="off" />
+      </div>
+      <datalist id="dl-series-ko"></datalist>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>취소</button>
+        <button type="submit" class="btn btn-primary">생성</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Publish -->
+  <dialog id="pub-dialog">
+    <div class="dialog-body">
+      <h2 class="dialog-title">__SITE_HOST__ 에 발행할까요?</h2>
+      <p class="dialog-text">
+        한국어·영문 모두 <span class="mono">draft: false</span>로 전환하고, 스키마 검증과 Astro 빌드를 통과하면 이 글 파일과 글이 쓰는 이미지만 원격 최신(<span class="mono">__GIT_REF__</span>) 위에 커밋해 푸시합니다. 다른 PC에서 올린 커밋은 그대로 두고, 로컬에서 아직 푸시하지 않은 다른 커밋은 올라가지 않습니다. 실패하면 파일을 원래대로 되돌립니다.
+      </p>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>취소</button>
+        <button type="button" id="p-confirm" class="btn btn-primary">발행 및 푸시</button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Delete -->
+  <dialog id="del-dialog">
+    <form id="del-form" class="dialog-body" novalidate>
+      <h2 class="dialog-title">이 글을 삭제할까요?</h2>
+      <p class="dialog-text"><strong id="del-title"></strong></p>
+      <div class="callout">
+        한국어·영문 파일을 영구 삭제합니다. 되돌릴 수 없습니다 (커밋된 적 없는 초안은 git 에도 남지 않습니다). 글에 쓰인 이미지는 다른 글과 함께 쓸 수 있어 지우지 않습니다.
+      </div>
+      <div id="del-live" class="callout warn" hidden>
+        <label class="check">
+          <input id="del-unpublish" type="checkbox" />
+          <span>사이트에서도 내리기<br /><span style="color:var(--muted)">원격 최신(<span class="mono">__GIT_REF__</span>)에서 이 글 파일을 지우는 커밋을 바로 푸시합니다. 체크하지 않으면 로컬 파일만 지우고, 사이트에는 그대로 남습니다.</span></span>
+        </label>
+      </div>
+      <div class="field">
+        <label for="del-confirm">확인을 위해 <code id="del-slug"></code> 를 입력하세요</label>
+        <input id="del-confirm" class="confirm-input mono" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      </div>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>취소</button>
+        <button type="submit" id="del-submit" class="btn btn-danger-solid" disabled>삭제</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Pull from remote -->
+  <dialog id="pull-dialog" class="wide">
+    <form id="pull-form" class="dialog-body" novalidate>
+      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px;">
+        <h2 class="dialog-title">원격에서 가져오기</h2>
+        <span id="pull-ref" class="mono pull-summary"></span>
+      </div>
+      <p class="dialog-text">원격(<span class="mono">__GIT_REF__</span>)의 글 파일과 그 글이 쓰는 이미지만 바꿉니다. 로컬에만 있는 초안과 사이트 코드는 건드리지 않습니다.</p>
+      <div id="pull-bulk" style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" data-bulk="both">양쪽에 있는 글</button>
+        <button type="button" class="btn btn-sm" data-bulk="all">원격 전부</button>
+        <button type="button" class="btn btn-sm" data-bulk="none">선택 해제</button>
+      </div>
+      <div id="pull-list" class="pull-list"></div>
+      <span id="pull-summary" class="pull-summary"></span>
+      <div class="dialog-actions">
+        <button type="button" class="btn" data-close>취소</button>
+        <button type="submit" id="pull-submit" class="btn btn-primary" disabled>가져오기</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>window.__STUDIO_CONFIG__ = __STUDIO_CONFIG_JSON__;</script>
+  <script type="module" src="/assets/app.js"></script>
+</body>
+</html>

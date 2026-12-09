@@ -1,3 +1,4 @@
+import fs from 'node:fs';
 import { defineConfig } from 'astro/config';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
@@ -9,9 +10,12 @@ import { articleImages, rehypeArticleImages } from './src/features/article-image
 import { rehypeArticleDiagrams } from './src/features/article-diagrams';
 import { remarkHasMath } from './src/features/post-reader/remark-has-math';
 
+const blogConfig = JSON.parse(fs.readFileSync(new URL('../blog.config.json', import.meta.url), 'utf8'));
+const siteUrl = (process.env.BLOG_SITE_URL?.trim() || blogConfig.siteUrl || 'https://example.github.io').replace(/\/+$/, '');
+
 export default defineConfig({
-  site: 'https://tgyu-lee.github.io',
-  base: '/',
+  site: siteUrl,
+  base: blogConfig.base || '/',
   i18n: {
     defaultLocale: 'ko',
     locales: ['ko', 'en'],

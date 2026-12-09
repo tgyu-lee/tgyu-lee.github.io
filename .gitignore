@@ -14,3 +14,4 @@ temp/*
 *.log
 .env
 .env.*
+!.env.example

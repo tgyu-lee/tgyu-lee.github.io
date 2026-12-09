@@ -10,6 +10,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { loadBlogConfig } from '../config/index.mjs';
 import { extractMxfile, renderDrawio, validateDiagram } from '../diagram-tool/index.mjs';
 import {
   isValidSlug,
@@ -25,13 +26,20 @@ import { deleteSlug, publishSlug } from '../publish-post/index.mjs';
 import { checkRemote, pullPosts } from '../remote-sync/index.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const UI_PATH = path.join(__dirname, 'ui.html');
+const CLIENT_DIR = path.join(__dirname, 'client');
+const INDEX_PATH = path.join(CLIENT_DIR, 'index.html');
 const SYNC_STATE_PATH = path.join(REPO_ROOT, 'temp/studio-sync-state.json');
 const PULL_BACKUP_ROOT = path.join(REPO_ROOT, 'temp/pull-backups');
 
+const blogConfig = loadBlogConfig();
 const STUDIO_PORT = Number(process.env.STUDIO_PORT || 4322);
 const ASTRO_PORT = Number(process.env.ASTRO_PORT || 4321);
+const ASTRO_ORIGIN = `http://localhost:${ASTRO_PORT}`;
 const ALLOWED_HOSTS = new Set([`127.0.0.1:${STUDIO_PORT}`, `localhost:${STUDIO_PORT}`]);
+const ASSET_MIME = { '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8' };
+
+const escapeHtmlAttr = (str) =>
+  String(str ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 class HttpError extends Error {
   constructor(status, message) {
@@ -129,7 +137,23 @@ function assertUnchanged(slug, lang, baseHash) {
 
 const routes = {
   'GET /': (req, res) => {
-    const html = fs.readFileSync(UI_PATH, 'utf8').replaceAll('__ASTRO_PORT__', String(ASTRO_PORT));
+    const clientConfig = {
+      astroOrigin: ASTRO_ORIGIN,
+      siteName: blogConfig.siteName,
+      siteUrl: blogConfig.siteUrl,
+      siteHost: blogConfig.siteHost,
+      defaultCategory: blogConfig.defaultCategory,
+      gitRef: blogConfig.git.ref,
+    };
+    const safeJson = JSON.stringify(clientConfig).replace(/</g, '\\u003c');
+    const html = fs
+      .readFileSync(INDEX_PATH, 'utf8')
+      .replaceAll('__ASTRO_ORIGIN__', escapeHtmlAttr(ASTRO_ORIGIN))
+      .replaceAll('__SITE_NAME__', escapeHtmlAttr(blogConfig.siteName))
+      .replaceAll('__SITE_HOST__', escapeHtmlAttr(blogConfig.siteHost))
+      .replaceAll('__DEFAULT_CATEGORY__', escapeHtmlAttr(blogConfig.defaultCategory))
+      .replaceAll('__GIT_REF__', escapeHtmlAttr(blogConfig.git.ref))
+      .replace('__STUDIO_CONFIG_JSON__', safeJson);
     res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' });
     res.end(html);
   },
@@ -144,7 +168,7 @@ const routes = {
     if (readPostPair(slug).ko || readPostPair(slug).en) throw new HttpError(409, `이미 사용 중인 slug 입니다: ${slug}`);
     const base = {
       date: new Date().toISOString().slice(0, 10),
-      category: category.trim() || 'AI Workflow',
+      category: category.trim() || blogConfig.defaultCategory,
       tags: [],
       series: series.trim(),
       seriesOrder: Number(seriesOrder) || undefined,
@@ -287,6 +311,18 @@ const server = http.createServer(async (req, res) => {
   let claimed = false;
   try {
     assertSameOrigin(req);
+    if (req.method === 'GET' && url.pathname.startsWith('/assets/')) {
+      const fileName = path.basename(url.pathname);
+      const ext = path.extname(fileName);
+      const mime = ASSET_MIME[ext];
+      const filePath = path.join(CLIENT_DIR, fileName);
+      if (!mime || url.pathname !== `/assets/${fileName}` || !fs.existsSync(filePath)) {
+        throw new HttpError(404, 'Asset not found');
+      }
+      res.writeHead(200, { 'Content-Type': mime, 'Cache-Control': 'no-store' });
+      res.end(fs.readFileSync(filePath));
+      return;
+    }
     const handler = routes[key];
     if (!handler) throw new HttpError(404, 'Not found');
     if (EXCLUSIVE.has(key)) {
@@ -309,7 +345,11 @@ let astroChild = null;
 const startAstro = !process.argv.includes('--no-astro');
 
 if (startAstro) {
-  astroChild = spawn('npx', ['astro', 'dev', '--port', String(ASTRO_PORT)], { cwd: SITE_DIR, stdio: 'inherit' });
+  astroChild = spawn('npx', ['astro', 'dev', '--port', String(ASTRO_PORT)], {
+    cwd: SITE_DIR,
+    stdio: 'inherit',
+    env: { ...process.env, BLOG_SITE_URL: blogConfig.siteUrl },
+  });
 }
 
 const shutdown = () => {

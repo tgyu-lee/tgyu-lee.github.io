@@ -11,7 +11,9 @@ tgyu-lee-tech-blog/
 ├── AGENTS.md                        # Workspace architecture & rules (keep up to date)
 ├── INTENT.md                        # Requirements, decisions, non-goals, pitfalls
 ├── Brewfile                         # Local macOS tooling (drawio cask for .drawio.svg pre-render)
-├── .gitignore                       # Ignores temp/*, node_modules, dist, .astro
+├── blog.config.json                 # Shared siteName, siteUrl, defaultCategory, git remote/branch
+├── .env.example                     # GEMINI_API_KEY / BLOG_* environment variable template
+├── .gitignore                       # Ignores temp/*, .env, node_modules, dist, .astro
 ├── .github/workflows/deploy.yml     # Validates posts, builds site/, deploys to GitHub Pages
 ├── site/                            # Astro 5 static web application (Optic Glass UI)
 │   ├── astro.config.mjs
@@ -47,6 +49,7 @@ tgyu-lee-tech-blog/
 ├── blog-writing-pipeline/           # Content automation & local studio (project unit)
 │   ├── package.json
 │   └── src/                         # 1 Function = 1 Folder
+│       ├── config/                  # Loads blog.config.json + CLI/env overrides + GEMINI_API_KEY (.env)
 │       ├── post-io/                 # Frontmatter & MDX read/write utilities
 │       ├── scaffold-post/           # Generate paired KO + EN post templates
 │       ├── validate-post/           # Validate frontmatter, KO/EN parity, required category
@@ -56,7 +59,7 @@ tgyu-lee-tech-blog/
 │       ├── publish-post/            # Publish gate (draft=false -> validate -> build -> push that post onto origin/main) & unpublish
 │       ├── git-io/                  # git runner + publishToRemote (commit on top of origin/main via temp index, no force)
 │       ├── remote-sync/             # Pull chosen posts from origin/main (3-way per file, stage, backups)
-│       └── local-studio/            # Local-only editor: explorer, delete, pull, Astro live preview (127.0.0.1:4322)
+│       └── local-studio/            # Local-only editor (server.mjs + client/ HTML/CSS/ESM modules, 127.0.0.1:4322)
 └── temp/                            # Scratch files, drafts, debug output (gitignored)
 ```
 

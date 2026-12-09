@@ -18,7 +18,7 @@
 ## 하지 않을 것
 
 - OpenRouter 유료 API 사용 (로컬 번역은 Gemini API 무료 티어만 사용) · 사용자 "Openrouter는 여기에 쓰지마 돈내야하니깐" (2026-12-07)
-- API 키 파일 (`/Users/taegyu/Workspace/gemini_api_key(free_tier).txt`) 내용 출력·로그·커밋 (런타임 동적 로드만 허용)
+- API 키 (`GEMINI_API_KEY` / `.env`) 내용 출력·로그·커밋 (런타임 환경변수 로드만 허용)
 - Cloudflare Pages 배포, 카테고리별 색깔·아이콘, 배경 격자·마우스 광택, `짧은 읽기순` 정렬, 모바일 주제 맵 노출
 - Mermaid 사용 (블로그 런타임·패키지·스킬 전반에서 제거하고 Draw.io 로 완전 대체) · 사용자 "모든 우리 스튜디오, 블로그 렌더링 생성 이런거에 다 적용하자는거야 기존 머메이드를 대체하도록" (2026-12-08)
 - 웹 브라우저 내 Draw.io 편집기 직접 임베드 (편집은 다운로드 후 `app.diagrams.net` 또는 데스크톱 앱 사용)

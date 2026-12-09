@@ -1,0 +1,10 @@
+{
+  "siteName": "tgyu-lee",
+  "siteUrl": "https://tgyu-lee.github.io",
+  "base": "/",
+  "defaultCategory": "AI Workflow",
+  "git": {
+    "remote": "origin",
+    "branch": "main"
+  }
+}

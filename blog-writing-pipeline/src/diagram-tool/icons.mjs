@@ -3,7 +3,7 @@ import os from 'node:os';
 import path from 'node:path';
 
 const LUCIDE_BASE = 'https://raw.githubusercontent.com/lucide-icons/lucide/main/icons';
-const CACHE_DIR = path.join(os.tmpdir(), 'tgyu-lee-lucide-cache');
+const CACHE_DIR = path.join(os.tmpdir(), 'blog-diagram-lucide-cache');
 
 // Matches image=lucide:<icon-name> or image=lucide:<icon-name>?color=0f172a inside Draw.io style strings
 const LUCIDE_TOKEN_RE = /image=lucide:([a-z0-9-]+)(?:\?color=([0-9a-fA-F]{6}))?/g;

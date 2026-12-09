@@ -8,10 +8,12 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { loadGeminiApiKey } from '../config/index.mjs';
 import { decodeXmlEntities, encodeXmlEntities, extractMxfile, parseAttributes } from '../diagram-tool/mxfile.mjs';
 import { renderDrawio } from '../diagram-tool/render.mjs';
 import { validateDiagram } from '../diagram-tool/validate.mjs';
-import { GEMINI_MODEL, loadGeminiApiKey } from '../translate-post/index.mjs';
+
+const GEMINI_MODEL = 'gemini-4-hydrogen';
 
 export function counterpartDiagramUrl(url, sourceLang, targetLang) {
   const langSuffixRe = new RegExp(`\\.${sourceLang}\\.drawio\\.svg$`, 'i');
@@ -178,7 +180,7 @@ export async function translateDiagram({ sourcePath, targetPath, sourceLang, tar
   const translations = await translateLabelMap(labels, sourceLang, targetLang);
   const translatedGraphModel = applyTranslatedLabels(extracted.graphModelXml, translations);
 
-  const translatedMxfile = `<mxfile host="Electron" modified="${new Date().toISOString()}" agent="tgyu-lee-diagram-tool" version="32.8.0"><diagram id="page-1" name="Page-1">${translatedGraphModel}</diagram></mxfile>`;
+  const translatedMxfile = `<mxfile host="Electron" modified="${new Date().toISOString()}" agent="blog-diagram-tool" version="32.8.0"><diagram id="page-1" name="Page-1">${translatedGraphModel}</diagram></mxfile>`;
 
   const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'translate-diagram-'));
   const tmpDrawio = path.join(tmpDir, 'translated.drawio');
